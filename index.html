@@ -5,134 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Believe Me</title>
   <meta name="description" content="For when it's an allergic reaction and they say you're overreacting. Tap what you see, find out if you should call 911, and show them a card with the facts.">
-  <meta name="theme-color" content="#F8F8F5">
+  <meta name="theme-color" content="#FFF6EE">
   <meta property="og:title" content="Believe Me">
   <meta property="og:description" content="For when it's an allergic reaction and they say you're overreacting.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=1228182825">
+  <link rel="modulepreload" href="rules.js?v=1228184509">
+  <link rel="modulepreload" href="shapes.js?v=1228184509">
+  <link rel="stylesheet" href="styles.css?v=1228184509">
 </head>
 <body data-screen="ask">
-  <canvas id="alarm" aria-hidden="true"></canvas>
-
-  <div class="home">
-    <div class="pitch">
-      <p class="big" data-words>Tap what you see</p>
-      <p class="pitch-more">For when it's an allergic reaction and they say you're overreacting.</p>
-      <p class="pitch-links"><a class="pill" href="?practice" data-practice>Try it in practice mode</a><a class="text-link" href="#night">Why I made it</a></p>
-    </div>
-    <div id="app"></div>
-  </div>
-
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div id="app"></div>
   <noscript>
     <p class="noscript">Trouble breathing, a tight throat, swelling, or fainting after eating? Use an EpiPen if you have one and call 911 now.</p>
   </noscript>
-
-  <article class="story">
-    <section id="night" class="scene night">
-      <h2 class="big" data-words>This happened at my house</h2>
-      <div class="chat" data-chat>
-        <div class="chat-top"><span class="chat-name"><span class="chat-face" data-shape="mascot"></span><span class="chat-label">Me and my parents</span></span></div>
-        <div class="chat-view"><div class="chat-list">
-          <p class="bubble me">It's an allergic reaction.</p>
-          <p class="bubble them">It's not that serious.</p>
-          <p class="bubble me">Burning lips. Trouble breathing.</p>
-          <p class="bubble them">You're overreacting.</p>
-          <p class="gap"><span class="count">10</span> minutes later</p>
-          <div class="bubble me list"><span class="list-title">Every sign, in one list</span>
-            <span class="list-row"><span data-shape="breathing"></span>Trouble breathing</span>
-            <span class="list-row"><span data-shape="mouth-itch"></span>Lips burning</span></div>
-          <p class="bubble them">Oh. This could actually be bad.</p>
-        </div></div>
-      </div>
-      <p class="aside">It turned out okay. But the facts were the same the whole time. They just came from me.</p>
-    </section>
-
-    <section class="ride" data-ride>
-      <div class="ride-stage">
-        <div class="ride-red" aria-hidden="true"></div>
-        <div class="ride-lines">
-          <h2 class="big line line-1">Tap what you see</h2>
-          <p class="big line line-2">It says it out loud</p>
-          <p class="big line line-3">Then hold up the card</p>
-        </div>
-        <div class="phone" aria-hidden="true">
-          <div class="phone-screen">
-            <div class="mock mock-ask">
-              <div class="mock-top"><span data-shape="mascot"></span>Believe Me</div>
-              <p class="mock-h">What do you see?</p>
-              <div class="mock-tiles"><span class="mock-tile hit"><span data-shape="breathing"></span>Trouble breathing</span><span class="mock-tile"><span data-shape="throat"></span>Throat tight or hoarse</span><span class="mock-tile"><span data-shape="swelling"></span>Tongue or lips swelling</span></div>
-              <div class="mock-row"><span data-shape="faint"></span><span>Faint or dizzy<i>Pale or blue skin, weak pulse</i></span></div>
-              <div class="mock-row"><span data-shape="hives-many"></span><span>Hives all over<i>Or red skin all over</i></span></div>
-              <div class="mock-row"><span data-shape="vomiting"></span><span>Keeps throwing up<i>Or really bad diarrhea</i></span></div>
-              <div class="mock-row"><span data-shape="doom"></span><span>Confused or panicking<i>Feels like something bad is coming</i></span></div>
-              <p class="mock-small">Smaller signs</p>
-              <div class="mock-row"><span data-shape="mouth-itch"></span><span>Itchy mouth<i>Lips or mouth itch or burn</i></span></div>
-              <div class="mock-row"><span data-shape="hives-few"></span><span>A few hives<i>Or a little itchy skin</i></span></div>
-              <span class="mock-dock"><span>Call 911</span></span>
-            </div>
-            <div class="mock mock-red">
-              <p class="mock-shout">Call 911 now.</p>
-              <p>Trouble breathing after eating can be a severe allergic reaction.</p>
-              <p class="mock-epi">Have an EpiPen? Use it first, then call.</p>
-              <span class="mock-call">Call 911</span>
-              <span class="mock-show">Show them the card</span>
-              <p class="mock-ok">You don't need permission to call 911.</p>
-              <span class="waves"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            </div>
-          </div>
-          <span class="finger"></span>
-        </div>
-        <div class="ride-card" aria-hidden="true">
-          <p class="card-brand"><span data-shape="mascot"></span>Believe Me</p>
-          <p class="ride-card-h">Signs of a severe allergic reaction</p>
-          <p class="ride-now"><span data-shape="breathing"></span>Trouble breathing</p>
-          <p class="ride-now"><span data-shape="mouth-itch"></span>Lips itching or burning</p>
-          <dl><div><dt>Ate</dt><dd>Peanuts</dd></div><div><dt>Started</dt><dd>2 minutes ago</dd></div></dl>
-          <p class="ride-risk">This can become life-threatening in minutes.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="scene crowd">
-      <canvas class="crowd-canvas" data-crowd aria-hidden="true"></canvas>
-      <div class="crowd-words">
-        <h2 class="big" data-words>22 in 100 had no idea they were allergic</h2>
-        <p class="aside">That's from severe allergic reactions at more than 6,000 US schools. No plan, no EpiPen, just whoever was in the room. <a href="https://www.eurekalert.org/news-releases/918806">See the survey</a></p>
-      </div>
-    </section>
-
-    <section class="scene rules">
-      <h2 class="big" data-words>No AI guessing</h2>
-      <p class="aside">The rules are fixed. They come from the emergency plan by FARE, a food allergy nonprofit.</p>
-      <div class="rule-cards" data-pop>
-        <div class="rule"><span class="rule-art"><span data-shape="throat"></span></span><b>One serious sign</b><span>Call 911</span></div>
-        <div class="rule"><span class="rule-art"><span data-shape="nausea"></span><span data-shape="hives-few"></span></span><b>Two smaller signs in different places</b><span>Call 911</span></div>
-        <div class="rule"><span class="rule-art"><span data-shape="nose"></span></span><b>One smaller sign</b><span>Keep watching and tell an adult</span></div>
-      </div>
-      <p class="aside small">It never says someone is fine. <a href="about.html">Read every rule and source</a></p>
-    </section>
-
-    <section class="last">
-      <canvas id="dawn" aria-hidden="true"></canvas>
-      <div class="last-words">
-        <span class="last-face" data-shape="mascot"></span>
-        <h2 class="big" data-words>Put it on your phone before you need it</h2>
-        <p class="last-how"><b>iPhone</b> Open this in Safari, tap Share, then Add to Home Screen.</p>
-        <p class="last-how"><b>Android</b> Open it in Chrome, tap the menu, then Add to Home screen.</p>
-        <a class="pill" href="?practice" data-practice>Practice once now</a>
-      </div>
-    </section>
-
-    <footer class="end">
-      <p>Made by Vivan, a high school student, for HackTheCure 2026. Claude, an AI from Anthropic, wrote the code.</p>
-      <p>Believe Me can't diagnose anyone and hasn't been reviewed by a doctor. It doesn't replace 911, an EpiPen, or a doctor's plan.</p>
-      <p class="end-links"><a href="about.html">Rules and sources</a><a href="https://github.com/jasonfyaman-beep/believe-me">Code</a></p>
-    </footer>
-  </article>
-
-  <script type="module" src="app.js?v=1228182825"></script>
+  <script type="module" src="app.js?v=1228184509"></script>
 </body>
 </html>

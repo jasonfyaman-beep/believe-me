@@ -1,20 +1,21 @@
-import { SIGNS, assess } from './rules.js?v=1228182825';
-import { shape } from './shapes.js?v=1228182825';
+import { SIGNS, assess } from './rules.js?v=1228184509';
+import { shape } from './shapes.js?v=1228184509';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
 const STARTS = [[0, 'Just now'], [5, '5 min ago'], [10, '10 min ago'], [20, '20+ min ago']];
 const NUMBERS = ['911', '112', '999'];
 const STORE = 'believe-me-v1';
-const COLORS = { ask: '#F8F8F5', emergency: '#D3122E', watch: '#FFD54A', 'card-red': '#D3122E', 'card-watch': '#FFD54A' };
+const COLORS = { ask: '#FFF6EE', emergency: '#C40F2A', watch: '#FFD27A', 'card-red': '#C40F2A', 'card-watch': '#FFD27A' };
 
 const app = document.getElementById('app');
 const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
 
 const fresh = () => ({
   signs: [], food: '', who: '', age: '', startedAt: null, startPick: 0,
-  view: 'ask', flipped: false, openedAt: Date.now(), redAt: null,
+  view: 'ask', flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
 });
 
 let state = fresh();
@@ -53,6 +54,34 @@ function startedText() {
   return `${m} minute${m === 1 ? '' : 's'} ago`;
 }
 
+const epiSeconds = () => Math.max(0, Math.floor((Date.now() - state.epiAt) / 1000));
+const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function epiText() {
+  const m = Math.floor(epiSeconds() / 60);
+  return m < 1 ? 'Used just now' : `Used ${m} minute${m === 1 ? '' : 's'} ago`;
+}
+
+// FARE and the Red Cross: a second dose can be given about 5 minutes after the first.
+const epiAdvice = () => (epiSeconds() < 300
+  ? 'Stay with them. If they aren\'t better at 5:00, they may need a second one.'
+  : 'It\'s been 5 minutes. Not better, or worse again? Use a second EpiPen if you have one.');
+
+// Plain facts, ready to text to a parent, a nurse, or whoever isn't in the room.
+function textMessage() {
+  const result = assess(state.signs);
+  const lines = [
+    result.level === 'emergency' ? 'This could be a severe allergic reaction.' : 'This may be an allergic reaction.',
+    state.who && `Who: ${state.who}${state.age ? `, age ${state.age}` : ''}`,
+    `Signs: ${result.signs.map((s) => s.card.toLowerCase()).join('; ')}`,
+    state.food && `Ate: ${state.food}`,
+    `Started: ${startedText().toLowerCase()}`,
+    state.epiAt && `EpiPen: ${epiText().toLowerCase()}`,
+    result.level === 'emergency' && `This needs ${prefs.number} now, even if it looks better.`,
+  ];
+  return lines.filter(Boolean).join('\n');
+}
+
 const spokenNumber = () => prefs.number.split('').join(' ');
 
 function say(text) {
@@ -78,6 +107,7 @@ const ICON = {
   sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
   muted: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
   back: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
+  text: '<path d="M5 5.500h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 3.500v-3.500H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>',
   flip: '<path d="M7 4v15M7 19l-3-3M7 19l3-3M17 20V5M17 5l-3 3M17 5l3 3"/>',
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
@@ -114,7 +144,7 @@ function signList(list) {
   return `
   ${severe.length ? `<div class="tiles">${severe.slice(0, 3).map(tile).join('')}</div>` : ''}
   ${severe.length > 3 ? `<div class="rows">${severe.slice(3).map(row).join('')}</div>` : ''}
-  ${mild.length ? `<h2 class="smaller">Smaller signs</h2><div class="rows">${mild.map(row).join('')}</div>` : ''}`;
+  ${mild.length ? `<h2 class="smaller">Smaller signs</h2><div class="rows small">${mild.map(row).join('')}</div>` : ''}`;
 }
 
 const chips = (name, options, current) => `<div class="chips">${options.map(([value, label]) => `
@@ -146,18 +176,52 @@ function details() {
 
 function askScreen() {
   return `
-  <div class="window">
-    ${topbar()}
-    <main>
-      <h1>What do you see?</h1>
-      ${signList(SIGNS)}
-      <div class="foot">
-        <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
-        <label>Emergency number <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      </div>
-    </main>
-    <div class="dock">${callButton(`Call ${prefs.number}`)}</div>
-  </div>`;
+  ${topbar()}
+  <main class="ask">
+    <h1>Allergic reaction?<br>Tap what you see.</h1>
+    <div class="sheet">${signList(SIGNS)}</div>
+  </main>
+  <div class="dock stay">${callButton(`Call ${prefs.number}`)}</div>
+  <footer class="foot">
+      <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
+      <label>Emergency number <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <p class="links"><a href="about.html">How it works and sources</a></p>
+      <p>Made by Vivan, a high school student. An AI, Claude, wrote the code. No doctor has reviewed it yet.</p>
+  </footer>`;
+}
+
+// What to do in the minutes before help gets there.
+function whileYouWait() {
+  return `
+  <section class="wait" aria-label="Until help comes">
+    <h2>Until help comes</h2>
+    <div class="epi-box ${state.epiAt ? 'on' : ''}">
+      ${state.epiAt ? `
+        <p class="epi-clock"><span data-live="clock">${clock(epiSeconds())}</span><span>since the EpiPen</span></p>
+        <p data-live="advice">${epiAdvice()}</p>
+        <button class="undo" data-act="undo-epi">Undo</button>` : `
+        <p class="epi-q">Used an EpiPen?</p>
+        <p>Tap right when you use it. It starts a timer and goes on the card.</p>
+        <button class="pill" data-act="epi">We used it</button>`}
+    </div>
+    <ul class="todo">
+      <li><b>Tell ${prefs.number}</b> "Someone is having anaphylaxis. They may need epinephrine." Then give the address.</li>
+      <li><b>Lay them flat</b> with their legs up. Keep them warm.</li>
+      <li><b>Hard to breathe?</b> Let them sit up.</li>
+      <li><b>Throwing up?</b> Turn them on their side.</li>
+      <li><b>Don't wait on Benadryl or an inhaler.</b> They don't stop a severe reaction.</li>
+    </ul>
+    <details class="how">
+      <summary>How to use an EpiPen</summary>
+      <ol>
+        <li>Take it out of the clear tube.</li>
+        <li>Make a fist around it, orange tip down. Pull the blue cap straight up.</li>
+        <li>Push it hard into the middle of the outer thigh until it clicks. Hold for 3 seconds.</li>
+        <li>Take it out. Rub the spot for 10 seconds.</li>
+      </ol>
+      <p>Different brand? Follow the pictures on its label.</p>
+    </details>
+  </section>`;
 }
 
 function emergencyScreen(result) {
@@ -172,12 +236,13 @@ function emergencyScreen(result) {
   <main>
     <h1 class="shout" tabindex="-1"><span>Call ${prefs.number}</span> <span>now.</span></h1>
     <p class="lead">${why}</p>
-    <p class="epi">Have an EpiPen? Use it first, then call.</p>
+    <p class="epi">Have an EpiPen? Use it first, then call. <button class="how-link" data-act="how">How to use it</button></p>
     ${callButton(`Call ${prefs.number}`, 'huge')}
     <button class="show" data-act="show">Show them the card</button>
     <p class="permission">You don't need anyone's permission to call.</p>
     ${timing}
-    ${details()}
+    <button class="send" data-act="text">${icon('text')}Text this to someone</button>
+    <div class="below">${whileYouWait()}${details()}</div>
   </main>`;
 }
 
@@ -192,6 +257,7 @@ function watchScreen() {
       <h2>Tap the second anything new starts</h2>
       ${signList(SIGNS.filter((s) => !state.signs.includes(s.id)))}
     </section>
+    <button class="send" data-act="text">${icon('text')}Text this to someone</button>
     ${details()}
   </main>
   <div class="dock">${callButton(`Not sure? Call ${prefs.number}`)}</div>`;
@@ -201,7 +267,7 @@ function cardScreen(result) {
   const red = result.level === 'emergency';
   const who = [state.who || 'Someone here', state.age && `age ${state.age}`].filter(Boolean).join(', ');
   const steps = red
-    ? ['Use an EpiPen now if there is one.',
+    ? [state.epiAt ? 'EpiPen used. If they aren\'t better 5 minutes after, they may need a second.' : 'Use an EpiPen now if there is one.',
        `Call ${prefs.number}. Say "anaphylaxis."`,
        'Lie down, legs up. Sit up if breathing is hard.',
        'Go to the ER, even if it gets better.']
@@ -218,6 +284,7 @@ function cardScreen(result) {
       <div><dt>Who</dt><dd>${esc(who)}</dd></div>
       <div><dt>Ate</dt><dd>${esc(state.food || 'Not sure')}</dd></div>
       <div><dt>Started</dt><dd data-live="started">${startedText()}</dd></div>
+      ${state.epiAt ? `<div><dt>EpiPen</dt><dd data-live="epi">${epiText()}</dd></div>` : ''}
     </dl>
     <p class="risk">${red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
     <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
@@ -263,7 +330,6 @@ function render({ focus = false } = {}) {
 
 // The new color grows out of the exact spot that was tapped.
 function reveal(point, draw) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!document.startViewTransition || calm || !point) return draw();
   document.documentElement.style.setProperty('--x', `${point.x}px`);
   document.documentElement.style.setProperty('--y', `${point.y}px`);
@@ -307,6 +373,18 @@ const actions = {
     app.querySelector('.card').classList.toggle('flipped', state.flipped);
     save();
   },
+  epi() { state.epiAt = Date.now(); render(); },
+  'undo-epi'() { state.epiAt = null; render(); },
+  how() {
+    const el = app.querySelector('.how');
+    el.open = true;
+    el.scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
+  },
+  text() {
+    // Opens the phone's own messages app with the facts filled in. Nothing sends until they press send.
+    const body = encodeURIComponent(textMessage());
+    location.href = `sms:?&body=${body}`;
+  },
   mute() { prefs.muted = !prefs.muted; if (prefs.muted) window.speechSynthesis?.cancel(); render(); },
   practice() { prefs.practice = !prefs.practice; actions.restart(); },
   restart() { window.speechSynthesis?.cancel(); spokenFor = ''; state = fresh(); render(); },
@@ -344,20 +422,20 @@ app.addEventListener('input', (e) => {
   save();
 });
 
-// Links in the story can start practice mode without reloading the page.
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('[data-practice]')) return;
-  e.preventDefault();
-  prefs.practice = true;
-  actions.restart();
-  document.dispatchEvent(new CustomEvent('go-top'));
-});
-
-// Keep "4 minutes ago" true while the card is up.
+// Keep every clock on the screen true.
+let toldSecond = false;
 setInterval(() => {
-  const live = app.querySelector('[data-live="started"]');
-  if (live) live.textContent = startedText();
-}, 5000);
+  const put = (name, text) => {
+    const el = app.querySelector(`[data-live="${name}"]`);
+    if (el && el.textContent !== text) el.textContent = text;
+  };
+  put('started', startedText());
+  if (!state.epiAt) { toldSecond = false; return; }
+  put('clock', clock(epiSeconds()));
+  put('advice', epiAdvice());
+  put('epi', epiText());
+  if (epiSeconds() >= 300 && !toldSecond) { toldSecond = true; navigator.vibrate?.([200, 100, 200]); say('It has been 5 minutes since the EpiPen.'); }
+}, 1000);
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && wakeLock) { wakeLock = null; keepAwake(); }
@@ -367,16 +445,10 @@ document.addEventListener('visibilitychange', () => {
 if (prefs.practice) history.replaceState(null, '', location.pathname + location.hash);
 
 restore();
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-// On a home screen, or in the middle of an emergency, there is no opening. Straight to the signs.
-const film = assess(state.signs).level === 'none' && !calm && !installed && !location.hash;
-if (film) root.classList.add('filming');
 render();
 
-// Everything above works without this. The animation is a bonus, never a requirement.
-const giveUp = setTimeout(() => root.classList.remove('filming'), 2500);
-import('./play.js?v=1228182825').then((m) => { clearTimeout(giveUp); m.start({ film, calm }); }).catch(() => root.classList.remove('filming'));
+// Everything above works without this. The motion is a bonus, never a requirement.
+import('./play.js?v=1228184509').then((m) => m.start({ calm })).catch(() => {});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

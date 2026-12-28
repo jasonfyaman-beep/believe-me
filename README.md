@@ -4,6 +4,8 @@
 
 You tap what you see. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
+While you wait for help, it tells you what to say to 911, how to lay them down, and how to use an EpiPen. Tap when you use one and a timer starts, because a second dose may be needed about 5 minutes later. It can also fill in a text for someone who isn't there. Nothing is sent until you press send.
+
 Try it safely: add `?practice` to the address. Calls are turned off in practice mode.
 
 ## The rules
@@ -26,12 +28,12 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 
 ## Run it
 
-It's plain HTML, CSS, and JavaScript. Two animation libraries ([Motion](https://github.com/motiondivision/motion) and [Lenis](https://github.com/darkroomengineering/lenis), both MIT) are bundled in `vendor/`, and the emergency tool still works if they fail to load.
+It's plain HTML, CSS, and JavaScript. The animation library ([Motion](https://github.com/motiondivision/motion), MIT) is bundled in `vendor/`, and the emergency tool still works if it fails to load.
 
 - `rules.js`: the safety rules
 - `app.js`: the tool itself
 - `shapes.js`: the symptom characters, drawn in code
-- `film.js`, `play.js`, `field.js`, `ease.js`: animation only
+- `play.js` and `field.js`: motion and the grainy background, nothing else
 
 ```
 python3 -m http.server 8000
