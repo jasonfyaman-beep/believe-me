@@ -1,0 +1,56 @@
+// The safety rules. Fixed and readable on purpose: no AI decides anything here.
+//
+// Source for signs and rules:
+//   FARE Food Allergy & Anaphylaxis Emergency Care Plan (8/2025)
+//   https://www.foodallergy.org/symptoms
+//
+// Rule 1: any ONE severe sign            -> emergency
+// Rule 2: mild signs in TWO+ body areas  -> emergency
+// Rule 3: mild signs in one body area    -> keep watching
+//
+// There is no "safe" result. This tool never tells anyone they are fine.
+
+export const SIGNS = [
+  // Severe signs
+  { id: 'breathing', area: 'lungs', level: 'severe', label: 'Trouble breathing', card: 'Trouble breathing', plan: 'Shortness of breath, wheezing, repetitive cough' },
+  { id: 'throat', area: 'throat', level: 'severe', label: 'Throat tight, hoarse, or hard to swallow', card: 'Throat tight or hard to swallow', plan: 'Tight or hoarse throat, trouble breathing or swallowing' },
+  { id: 'swelling', area: 'mouth', level: 'severe', label: 'Tongue or lips swelling up', card: 'Tongue or lips swelling', plan: 'Significant swelling of the tongue or lips' },
+  { id: 'faint', area: 'heart', level: 'severe', label: 'Faint, dizzy, pale, or blue', card: 'Faint, dizzy, pale, or blue', plan: 'Pale or bluish skin, faintness, weak pulse, dizziness' },
+  { id: 'hives-many', area: 'skin', level: 'severe', label: 'Hives or redness all over', card: 'Hives or redness all over', plan: 'Many hives over body, widespread redness' },
+  { id: 'vomiting', area: 'gut', level: 'severe', label: 'Keeps throwing up, or bad diarrhea', card: 'Keeps throwing up or bad diarrhea', plan: 'Repetitive vomiting, severe diarrhea' },
+  { id: 'doom', area: 'other', level: 'severe', label: 'Confused, or feels something bad is coming', card: 'Confused or feels something is very wrong', plan: 'Feeling something bad is about to happen, anxiety, confusion' },
+
+  // Mild signs
+  // The plan says "itchy mouth". We also count burning or tingling here,
+  // because that is how people describe it. It is our wording, not the plan's.
+  { id: 'mouth-itch', area: 'mouth', level: 'mild', label: 'Lips or mouth itch or burn', card: 'Lips or mouth itching or burning', plan: 'Itchy mouth' },
+  { id: 'hives-few', area: 'skin', level: 'mild', label: 'A few hives or itchy skin', card: 'A few hives or itchy skin', plan: 'A few hives, mild itch' },
+  { id: 'nausea', area: 'gut', level: 'mild', label: 'Stomach feels off', card: 'Stomach feels off', plan: 'Mild nausea or discomfort' },
+  { id: 'nose', area: 'nose', level: 'mild', label: 'Runny nose or sneezing', card: 'Runny nose or sneezing', plan: 'Itchy or runny nose, sneezing' },
+];
+
+const byId = new Map(SIGNS.map((s) => [s.id, s]));
+
+export function getSign(id) {
+  return byId.get(id);
+}
+
+/**
+ * @param {Iterable<string>} ids ids of the signs someone tapped
+ * @returns {{level: 'none'|'watch'|'emergency', reason: string, signs: object[]}}
+ */
+export function assess(ids) {
+  const picked = new Set(ids);
+  const signs = SIGNS.filter((s) => picked.has(s.id));
+  if (signs.length === 0) return { level: 'none', reason: '', signs };
+
+  const severe = signs.filter((s) => s.level === 'severe');
+  if (severe.length > 0) {
+    return { level: 'emergency', reason: 'severe-sign', signs };
+  }
+  const areas = new Set(signs.map((s) => s.area));
+  if (areas.size >= 2) {
+    return { level: 'emergency', reason: 'two-areas', signs };
+  }
+  return { level: 'watch', reason: 'one-mild-area', signs };
+}

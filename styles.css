@@ -1,0 +1,148 @@
+/* The whole screen is the signal: blue asks, yellow watches, red acts.
+   The type is Atkinson Hyperlegible Next, drawn by the Braille Institute
+   to stay readable when eyes (or hands) are not at their best. */
+
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --blue: #0B3FA8;
+  --red: #C4122F;
+  --yellow: #FFCB1F;
+  --ink: #0A1A3A;
+  --white: #FFFFFF;
+  --mist: #E6EDFB;
+  --bg: var(--blue);
+  --fg: var(--white);
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font: 500 1.125rem/1.4 'Atkinson Next', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body[data-screen='emergency'] { --bg: var(--red); }
+body[data-screen='watch'] { --bg: var(--yellow); --fg: var(--ink); }
+body[data-screen='card-red'] { --bg: var(--red); }
+body[data-screen='card-watch'] { --bg: var(--yellow); --fg: var(--ink); }
+
+#app { max-width: 30rem; margin: 0 auto; padding: env(safe-area-inset-top) 1.125rem 7rem; }
+body[data-screen='emergency'] #app { padding-bottom: 3rem; }
+
+button, input, select { font: inherit; color: inherit; }
+button, a.call { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 4px solid var(--fg); outline-offset: 3px; }
+h1:focus { outline: none; }
+
+/* Top */
+.top { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; }
+.brand { font-weight: 800; font-size: 1.25rem; }
+.top-actions { display: flex; gap: 0.25rem; }
+.quiet { background: none; border: 0; padding: 0.625rem 0.5rem; font-size: 1rem; text-decoration: underline; text-underline-offset: 0.2em; min-height: 2.75rem; }
+.practice { background: var(--ink); color: var(--white); padding: 0.5rem 0.75rem; border-radius: 0.375rem; font-size: 1rem; margin-bottom: 0.5rem; }
+
+/* Words */
+h1 { font-weight: 800; font-size: 2.25rem; line-height: 1.05; letter-spacing: -0.02em; margin: 0.5rem 0 0.75rem; text-wrap: balance; }
+h1.shout { font-size: clamp(3.75rem, 19vw, 5.5rem); line-height: 0.92; letter-spacing: -0.035em; }
+h2 { font-weight: 700; font-size: 1.375rem; line-height: 1.2; }
+h2.split { margin: 1.75rem 0 0.75rem; }
+h3 { font-weight: 700; font-size: 1.125rem; margin: 1.5rem 0 0.625rem; }
+.lead { font-size: 1.25rem; line-height: 1.35; margin-bottom: 1.25rem; }
+
+/* Signs */
+.signs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+.sign {
+  background: var(--white); color: var(--ink); border: 0; border-radius: 0.5rem;
+  min-height: 5.25rem; padding: 0.75rem 0.875rem; text-align: left;
+  font-weight: 700; font-size: 1.1875rem; line-height: 1.2;
+}
+.signs > .severe:first-child:nth-last-child(odd) { grid-column: 1 / -1; font-size: 1.625rem; }
+.sign.mild { min-height: 4.25rem; font-weight: 600; font-size: 1.0625rem; background: var(--mist); }
+.sign[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+.sign:active, .chip:active { transform: scale(0.98); }
+
+/* Calling */
+.call {
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  background: var(--white); color: var(--red); border: 0; border-radius: 0.5rem;
+  min-height: 6rem; font-weight: 800; font-size: 2.25rem; letter-spacing: -0.02em; text-decoration: none;
+}
+.call.small { min-height: 3.75rem; font-size: 1.375rem; letter-spacing: 0; }
+.dock {
+  position: fixed; inset: auto 0 0; background: var(--bg);
+  padding: 0.75rem max(1.125rem, calc(50vw - 13.875rem)) calc(0.75rem + env(safe-area-inset-bottom));
+}
+.epi { font-weight: 700; font-size: 1.375rem; line-height: 1.25; margin-bottom: 0.875rem; }
+.show {
+  width: 100%; min-height: 4rem; margin-top: 0.75rem; border-radius: 0.5rem;
+  background: none; border: 3px solid currentColor; font-weight: 700; font-size: 1.25rem;
+}
+.permission { margin-top: 1rem; font-size: 1.25rem; font-weight: 700; }
+.timing { margin-top: 0.5rem; }
+.unsure { font-weight: 700; margin-top: 1.25rem; font-size: 1.25rem; }
+
+/* Details */
+.details { background: var(--white); color: var(--ink); margin: 2rem -1.125rem 0; padding: 1.5rem 1.125rem 1.75rem; }
+.details :focus-visible { outline-color: var(--ink); }
+.details .sign { background: var(--mist); min-height: 4.25rem; font-size: 1.0625rem; font-weight: 600; }
+.details .sign[aria-pressed='true'], .chip[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip { background: var(--mist); border: 0; border-radius: 0.375rem; min-height: 2.875rem; padding: 0.5rem 0.875rem; font-weight: 600; }
+.field { width: 100%; min-height: 3rem; margin-top: 0.625rem; padding: 0.5rem 0.75rem; border: 2px solid var(--ink); border-radius: 0.375rem; background: var(--white); color: var(--ink); }
+.age { display: flex; align-items: center; gap: 0.75rem; font-weight: 700; margin-top: 0.625rem; }
+.age .field { width: 5rem; margin: 0; }
+.restart { background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; padding: 1.25rem 0; min-height: 3rem; }
+
+.foot { margin-top: 2rem; display: grid; gap: 0.75rem; font-size: 1.0625rem; justify-items: start; }
+.foot a { color: inherit; padding: 0.5rem 0; }
+.foot select { background: var(--white); color: var(--ink); border: 0; border-radius: 0.375rem; min-height: 2.75rem; padding: 0 0.5rem; margin-left: 0.5rem; }
+
+/* The card. Shaped like the triage tag tied to a patient in an emergency. */
+body[data-screen^='card'] #app { padding: calc(env(safe-area-inset-top) + 0.75rem) 0.75rem 6.5rem; }
+.tag { background: var(--white); color: var(--ink); border-radius: 1.5rem 1.5rem 0.375rem 0.375rem; overflow: hidden; }
+.tag.flipped { transform: rotate(180deg); }
+.tag-band { padding: 0.875rem 1rem 0.875rem; background: var(--ink); color: var(--white); }
+.hole { display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--bg); margin: 0 auto 0.5rem; }
+.tag h1 { font-size: 1.875rem; margin: 0; }
+.tag dl { padding: 0.25rem 1rem 0; }
+.tag dl > div { display: grid; grid-template-columns: 4.75rem 1fr; align-items: baseline; padding: 0.375rem 0; border-bottom: 1px solid #C5D0E6; }
+.tag dt { font-size: 1rem; }
+.tag dd { font-weight: 700; font-size: 1.25rem; line-height: 1.2; }
+.tag .now dd { font-weight: 800; font-size: 1.5rem; }
+body[data-screen='card-red'] .now dd { color: var(--red); }
+.tag ul { list-style: none; padding: 0; display: grid; gap: 0.25rem; }
+.risk { font-weight: 800; font-size: 1.375rem; line-height: 1.2; padding: 0.75rem 1rem 0.25rem; }
+.tag ol { padding: 0.25rem 1rem 0.5rem 2.375rem; font-size: 1.125rem; line-height: 1.3; font-weight: 600; }
+.tag ol li { padding: 0.125rem 0 0.125rem 0.25rem; }
+.tag ol li::marker { font-weight: 800; }
+.source { padding: 0.25rem 1rem 0.875rem; font-size: 0.875rem; line-height: 1.3; }
+.tag-dock { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0.5rem; padding-inline: max(0.75rem, calc(50vw - 14.25rem)); }
+.tool { background: none; border: 2px solid currentColor; border-radius: 0.5rem; min-height: 3.75rem; padding: 0 0.625rem; font-weight: 700; font-size: 1rem; line-height: 1.15; }
+
+.toast { position: fixed; left: 50%; bottom: 7rem; transform: translateX(-50%); width: min(24rem, 90vw); background: var(--ink); color: var(--white); padding: 0.875rem 1rem; border-radius: 0.5rem; font-weight: 600; text-align: center; }
+.noscript { padding: 2rem; font-size: 1.5rem; font-weight: 700; }
+
+/* About page */
+.about { --bg: var(--white); --fg: var(--ink); }
+.about main { max-width: 38rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+.about h1 { font-size: 2.5rem; margin: 1.5rem 0 1rem; }
+.about h2 { margin: 2.25rem 0 0.5rem; }
+.about p, .about ul, .about ol { margin-bottom: 0.875rem; line-height: 1.5; }
+.about ul, .about ol { padding-left: 1.25rem; }
+.about li { margin-bottom: 0.375rem; }
+.about a { color: var(--blue); }
+.about table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.about th, .about td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid #C5D0E6; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } .sign:active, .chip:active { transform: none; } }

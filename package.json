@@ -1,0 +1,8 @@
+{
+  "name": "clause",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "For when someone is having an allergic reaction and nobody believes you.",
+  "scripts": { "test": "node --test" }
+}
