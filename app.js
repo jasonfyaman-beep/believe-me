@@ -1,14 +1,15 @@
-import { SIGNS, assess } from './rules.js?v=1228173733';
-import { character, mascot } from './characters.js?v=1228173733';
+import { SIGNS, assess } from './rules.js?v=1228182825';
+import { shape } from './shapes.js?v=1228182825';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
 const STARTS = [[0, 'Just now'], [5, '5 min ago'], [10, '10 min ago'], [20, '20+ min ago']];
 const NUMBERS = ['911', '112', '999'];
 const STORE = 'believe-me-v1';
-const COLORS = { ask: '#FFFFFF', emergency: '#B81029', watch: '#FFD23F', 'card-red': '#B81029', 'card-watch': '#FFD23F' };
+const COLORS = { ask: '#F8F8F5', emergency: '#D3122E', watch: '#FFD54A', 'card-red': '#D3122E', 'card-watch': '#FFD54A' };
 
 const app = document.getElementById('app');
+const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 
 const fresh = () => ({
@@ -73,42 +74,71 @@ const callButton = (label, cls = '') => prefs.practice
   ? `<button class="call ${cls}" data-act="practice-call">${label}</button>`
   : `<a class="call ${cls}" href="tel:${prefs.number}" data-act="call">${label}</a>`;
 
+const ICON = {
+  sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
+  muted: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
+  back: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
+  flip: '<path d="M7 4v15M7 19l-3-3M7 19l3-3M17 20V5M17 5l-3 3M17 5l3 3"/>',
+};
+const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
+
 function topbar() {
   return `
   <header class="top">
-    <span class="brand">${mascot()}Believe Me</span>
+    <span class="brand"><span data-slot="mascot">${shape('mascot')}</span>Believe Me</span>
     <span class="top-actions">
-      <button class="quiet" data-act="mute" aria-pressed="${prefs.muted}">${prefs.muted ? 'Sound off' : 'Sound on'}</button>
-      ${prefs.practice ? '' : '<button class="quiet" data-act="practice">Practice</button>'}
+      ${prefs.practice
+        ? '<button class="mini on" data-act="practice">Stop practice</button>'
+        : '<button class="mini" data-act="practice">Practice</button>'}
+      <button class="round" data-act="mute" aria-label="${prefs.muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}">${icon(prefs.muted ? 'muted' : 'sound')}</button>
     </span>
   </header>
-  ${prefs.practice ? '<p class="practice" role="status">Practice mode. Calls are off. <button data-act="practice">Stop</button></p>' : ''}`;
+  ${prefs.practice ? '<p class="practice" role="status">Practice mode. Calls are off.</p>' : ''}`;
 }
 
-function signButtons(list) {
-  return `<div class="signs">${list.map((s) => `
-    <button class="sign ${s.level}" data-sign="${s.id}" aria-pressed="${state.signs.includes(s.id)}">${character(s.id)}<span>${s.label}</span></button>`).join('')}</div>`;
+const pressed = (s) => `aria-pressed="${state.signs.includes(s.id)}"`;
+
+const tile = (s) => `
+  <button class="tile" data-sign="${s.id}" ${pressed(s)}>
+    <span class="art" data-slot="${s.id}">${shape(s.id)}</span><span class="name">${s.label}</span>
+  </button>`;
+
+const row = (s) => `
+  <button class="row" data-sign="${s.id}" ${pressed(s)}>
+    <span class="art" data-slot="${s.id}">${shape(s.id)}</span><span class="words"><span class="name">${s.label}</span><span class="sub">${s.sub}</span></span>
+  </button>`;
+
+function signList(list) {
+  const severe = list.filter((s) => s.level === 'severe');
+  const mild = list.filter((s) => s.level === 'mild');
+  return `
+  ${severe.length ? `<div class="tiles">${severe.slice(0, 3).map(tile).join('')}</div>` : ''}
+  ${severe.length > 3 ? `<div class="rows">${severe.slice(3).map(row).join('')}</div>` : ''}
+  ${mild.length ? `<h2 class="smaller">Smaller signs</h2><div class="rows">${mild.map(row).join('')}</div>` : ''}`;
 }
 
 const chips = (name, options, current) => `<div class="chips">${options.map(([value, label]) => `
   <button class="chip" data-set="${name}" data-value="${esc(value)}" aria-pressed="${String(current) === String(value)}">${esc(label)}</button>`).join('')}</div>`;
+
+const asks = (text) => `<h3 class="asks">${shape('mascot')}<span>${text}</span></h3>`;
 
 function details() {
   const foodIsCustom = state.food && !FOODS.includes(state.food);
   return `
   <section class="details" aria-label="Details for the card">
     <h2>Fill in the card</h2>
-    <p>Skip anything you're not sure about.</p>
-    <h3>${mascot()}<span>What did they eat?</span></h3>
+    <p class="hint">Skip anything you're not sure about.</p>
+    ${asks('What did they eat?')}
     ${chips('food', FOODS.map((f) => [f, f]), state.food)}
     <input class="field" data-input="food" maxlength="40" placeholder="Something else" aria-label="Something else they ate" value="${foodIsCustom ? esc(state.food) : ''}">
-    <h3>${mascot()}<span>Who is it?</span></h3>
+    ${asks('Who is it?')}
     ${chips('who', PEOPLE.map((p) => [p, p]), state.who)}
     <label class="age">Age <input class="field" data-input="age" inputmode="numeric" maxlength="3" value="${esc(state.age)}"></label>
-    <h3>${mascot()}<span>When did it start?</span></h3>
+    ${asks('When did it start?')}
     ${chips('startPick', STARTS, state.startPick)}
-    <h3>${mascot()}<span>What else do you see?</span></h3>
-    ${signButtons(SIGNS)}
+    ${asks('What else do you see?')}
+    ${signList(SIGNS)}
+    <button class="restart" data-act="restart">Start over</button>
   </section>`;
 }
 
@@ -116,21 +146,18 @@ function details() {
 
 function askScreen() {
   return `
-  ${topbar()}
-  <main>
-    <h1 class="wipe"><span class="wipe-new">What's happening to them?</span></h1>
-    <p class="lead">They ate something and now something's wrong. Tap the first thing you see.</p>
-    ${signButtons(SIGNS.filter((s) => s.level === 'severe'))}
-    <h2 class="split">Or something smaller</h2>
-    ${signButtons(SIGNS.filter((s) => s.level === 'mild'))}
-    <footer class="foot">
-      <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
-      <label>Emergency number
-        <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select>
-      </label>
-    </footer>
-  </main>
-  <div class="dock">${callButton(`Call ${prefs.number}`, 'small')}</div>`;
+  <div class="window">
+    ${topbar()}
+    <main>
+      <h1>What do you see?</h1>
+      ${signList(SIGNS)}
+      <div class="foot">
+        <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
+        <label>Emergency number <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      </div>
+    </main>
+    <div class="dock">${callButton(`Call ${prefs.number}`)}</div>
+  </div>`;
 }
 
 function emergencyScreen(result) {
@@ -143,39 +170,36 @@ function emergencyScreen(result) {
   return `
   ${topbar()}
   <main>
-    <h1 class="shout" tabindex="-1">Call ${prefs.number} now.</h1>
+    <h1 class="shout" tabindex="-1"><span>Call ${prefs.number}</span> <span>now.</span></h1>
     <p class="lead">${why}</p>
     <p class="epi">Have an EpiPen? Use it first, then call.</p>
-    ${callButton(`Call ${prefs.number}`)}
+    ${callButton(`Call ${prefs.number}`, 'huge')}
     <button class="show" data-act="show">Show them the card</button>
     <p class="permission">You don't need anyone's permission to call.</p>
     ${timing}
     ${details()}
-    <button class="restart" data-act="restart">Start over</button>
   </main>`;
 }
 
 function watchScreen() {
-  const more = SIGNS.filter((s) => !state.signs.includes(s.id));
   return `
   ${topbar()}
   <main>
     <h1 tabindex="-1">Stay with them and keep watching.</h1>
     <p class="lead">One small sign can turn serious fast. Tell an adult now, even if they brush it off.</p>
     <button class="show" data-act="show">Show them the card</button>
-    <h2 class="split">Tap the second anything new starts</h2>
-    ${signButtons(more)}
-    <p class="unsure">Not sure? Call anyway.</p>
+    <section class="more">
+      <h2>Tap the second anything new starts</h2>
+      ${signList(SIGNS.filter((s) => !state.signs.includes(s.id)))}
+    </section>
     ${details()}
-    <button class="restart" data-act="restart">Start over</button>
   </main>
-  <div class="dock">${callButton(`Call ${prefs.number}`, 'small')}</div>`;
+  <div class="dock">${callButton(`Not sure? Call ${prefs.number}`)}</div>`;
 }
 
 function cardScreen(result) {
   const red = result.level === 'emergency';
   const who = [state.who || 'Someone here', state.age && `age ${state.age}`].filter(Boolean).join(', ');
-  const signs = result.signs.map((s) => s.card);
   const steps = red
     ? ['Use an EpiPen now if there is one.',
        `Call ${prefs.number}. Say "anaphylaxis."`,
@@ -186,25 +210,23 @@ function cardScreen(result) {
        'Follow their allergy plan if a doctor gave them one.',
        `Any new or worse sign: use an EpiPen if there is one and call ${prefs.number}.`];
   return `
-  <main class="tag ${state.flipped ? 'flipped' : ''}">
-    <div class="tag-band">
-      <span class="hole" aria-hidden="true"></span>
-      <h1 tabindex="-1">${red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
-    </div>
+  <main class="card ${state.flipped ? 'flipped' : ''}">
+    <p class="card-brand">${shape('mascot')}Believe Me</p>
+    <h1 tabindex="-1">${red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
+    <ul class="now">${result.signs.map((s) => `<li>${shape(s.id)}<span>${s.card}</span></li>`).join('')}</ul>
     <dl>
       <div><dt>Who</dt><dd>${esc(who)}</dd></div>
       <div><dt>Ate</dt><dd>${esc(state.food || 'Not sure')}</dd></div>
-      <div class="now"><dt>Now</dt><dd><ul>${signs.map((s) => `<li>${s}</li>`).join('')}</ul></dd></div>
       <div><dt>Started</dt><dd data-live="started">${startedText()}</dd></div>
     </dl>
     <p class="risk">${red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
     <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
     <p class="source">From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross</p>
   </main>
-  <div class="dock tag-dock">
-    <button class="tool" data-act="back">Back</button>
+  <div class="dock card-dock">
+    <button class="round big" data-act="back" aria-label="Back">${icon('back')}</button>
     <button class="tool" data-act="flip">Flip to face them</button>
-    ${callButton(`Call ${prefs.number}`, 'small')}
+    ${callButton(`Call ${prefs.number}`)}
   </div>`;
 }
 
@@ -233,7 +255,7 @@ function render({ focus = false } = {}) {
   document.body.dataset.screen = screen;
   document.querySelector('meta[name="theme-color"]').content = COLORS[screen];
   app.innerHTML = html;
-  if (changed) window.scrollTo(0, 0);
+  if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
   if (focus && changed) app.querySelector('h1')?.focus({ preventScroll: true });
   save();
   if (changed) document.dispatchEvent(new CustomEvent('screen', { detail: screen }));
@@ -280,7 +302,11 @@ function toast(text) {
 const actions = {
   show() { state.view = 'card'; keepAwake(); render({ focus: true }); },
   back() { state.view = 'main'; state.flipped = false; render({ focus: true }); },
-  flip() { state.flipped = !state.flipped; render(); },
+  flip() {
+    state.flipped = !state.flipped;
+    app.querySelector('.card').classList.toggle('flipped', state.flipped);
+    save();
+  },
   mute() { prefs.muted = !prefs.muted; if (prefs.muted) window.speechSynthesis?.cancel(); render(); },
   practice() { prefs.practice = !prefs.practice; actions.restart(); },
   restart() { window.speechSynthesis?.cancel(); spokenFor = ''; state = fresh(); render(); },
@@ -318,6 +344,15 @@ app.addEventListener('input', (e) => {
   save();
 });
 
+// Links in the story can start practice mode without reloading the page.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-practice]')) return;
+  e.preventDefault();
+  prefs.practice = true;
+  actions.restart();
+  document.dispatchEvent(new CustomEvent('go-top'));
+});
+
 // Keep "4 minutes ago" true while the card is up.
 setInterval(() => {
   const live = app.querySelector('[data-live="started"]');
@@ -332,10 +367,16 @@ document.addEventListener('visibilitychange', () => {
 if (prefs.practice) history.replaceState(null, '', location.pathname + location.hash);
 
 restore();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+// On a home screen, or in the middle of an emergency, there is no opening. Straight to the signs.
+const film = assess(state.signs).level === 'none' && !calm && !installed && !location.hash;
+if (film) root.classList.add('filming');
 render();
 
 // Everything above works without this. The animation is a bonus, never a requirement.
-import('./play.js?v=1228173733').then((m) => m.start()).catch(() => {});
+const giveUp = setTimeout(() => root.classList.remove('filming'), 2500);
+import('./play.js?v=1228182825').then((m) => { clearTimeout(giveUp); m.start({ film, calm }); }).catch(() => root.classList.remove('filming'));
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

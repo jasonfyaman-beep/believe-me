@@ -8,7 +8,7 @@ def swap(name, pattern):
     f.write_text(re.sub(pattern, lambda m: f'{m[1]}?v={v}{m[2]}', f.read_text()))
 for page in ('index.html', 'about.html'):
     swap(page, r'((?:href|src)="(?:styles\.css|app\.js))(?:\?v=\w+)?(")')
-for script in ('app.js', 'play.js'):
+for script in ('app.js', 'play.js', 'film.js'):
     swap(script, r"((?:from |import\()'\./[\w./-]+\.js)(?:\?v=\w+)?(')")
 sw = root / 'sw.js'
 sw.write_text(re.sub(r"believe-me-\w+", f'believe-me-{v}', sw.read_text(), count=1))

@@ -2,7 +2,7 @@
 // the bottom of the story. If WebGL is missing, the flat CSS color stays.
 
 const PALETTES = {
-  alarm: ['#8E0A1F', '#B81029', '#CC1A2C', '#A80D26'],
+  alarm: ['#B30C26', '#D3122E', '#DB1F35', '#C40F2A'],
   dawn: ['#FFFFFF', '#FF9A3D', '#E5322D', '#2F6BFF'],
 };
 

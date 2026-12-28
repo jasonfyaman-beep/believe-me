@@ -26,12 +26,12 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 
 ## Run it
 
-It's plain HTML, CSS, and JavaScript. The animation library ([Motion](https://github.com/motiondivision/motion), MIT) is bundled in `vendor/`, and the emergency tool still works if it fails to load.
+It's plain HTML, CSS, and JavaScript. Two animation libraries ([Motion](https://github.com/motiondivision/motion) and [Lenis](https://github.com/darkroomengineering/lenis), both MIT) are bundled in `vendor/`, and the emergency tool still works if they fail to load.
 
 - `rules.js`: the safety rules
 - `app.js`: the tool itself
-- `characters.js`: the symptom characters
-- `play.js` and `field.js`: animation only
+- `shapes.js`: the symptom characters, drawn in code
+- `film.js`, `play.js`, `field.js`, `ease.js`: animation only
 
 ```
 python3 -m http.server 8000
@@ -50,4 +50,4 @@ npm test
 
 Vivan came up with the idea from something that happened at home, and made the product decisions. Claude (Anthropic) wrote the code and helped with research. Built from scratch for HackTheCure 2026, starting December 28, 2026.
 
-Font: Atkinson Hyperlegible Next by the Braille Institute, under the SIL Open Font License.
+Font: [Inter](https://github.com/rsms/inter) by The Inter Project Authors, under the SIL Open Font License.
