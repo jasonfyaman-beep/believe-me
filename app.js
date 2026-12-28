@@ -1,10 +1,12 @@
 import { SIGNS, assess } from './rules.js';
+import { character, mascot } from './characters.js';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
 const STARTS = [[0, 'Just now'], [5, '5 min ago'], [10, '10 min ago'], [20, '20+ min ago']];
 const NUMBERS = ['911', '112', '999'];
-const STORE = 'clause-v1';
+const STORE = 'believe-me-v1';
+const COLORS = { ask: '#FFFFFF', emergency: '#B81029', watch: '#FFD23F', 'card-red': '#B81029', 'card-watch': '#FFD23F' };
 
 const app = document.getElementById('app');
 const params = new URLSearchParams(location.search);
@@ -74,18 +76,18 @@ const callButton = (label, cls = '') => prefs.practice
 function topbar() {
   return `
   <header class="top">
-    <span class="brand">Clause</span>
+    <span class="brand">${mascot()}Believe Me</span>
     <span class="top-actions">
-      <button class="quiet" data-act="mute" aria-pressed="${prefs.muted}">${prefs.muted ? 'Sound is off' : 'Sound is on'}</button>
-      <button class="quiet" data-act="practice" aria-pressed="${prefs.practice}">${prefs.practice ? 'Stop practicing' : 'Practice'}</button>
+      <button class="quiet" data-act="mute" aria-pressed="${prefs.muted}">${prefs.muted ? 'Sound off' : 'Sound on'}</button>
+      ${prefs.practice ? '' : '<button class="quiet" data-act="practice">Practice</button>'}
     </span>
   </header>
-  ${prefs.practice ? '<p class="practice" role="status">Practice mode. Calls are turned off.</p>' : ''}`;
+  ${prefs.practice ? '<p class="practice" role="status">Practice mode. Calls are off. <button data-act="practice">Stop</button></p>' : ''}`;
 }
 
 function signButtons(list) {
   return `<div class="signs">${list.map((s) => `
-    <button class="sign ${s.level}" data-sign="${s.id}" aria-pressed="${state.signs.includes(s.id)}">${s.label}</button>`).join('')}</div>`;
+    <button class="sign ${s.level}" data-sign="${s.id}" aria-pressed="${state.signs.includes(s.id)}">${character(s.id)}<span>${s.label}</span></button>`).join('')}</div>`;
 }
 
 const chips = (name, options, current) => `<div class="chips">${options.map(([value, label]) => `
@@ -95,17 +97,17 @@ function details() {
   const foodIsCustom = state.food && !FOODS.includes(state.food);
   return `
   <section class="details" aria-label="Details for the card">
-    <h2>Add what you know</h2>
+    <h2>Fill in the card</h2>
     <p>Skip anything you're not sure about.</p>
-    <h3>What did they eat?</h3>
+    <h3>${mascot()}<span>What did they eat?</span></h3>
     ${chips('food', FOODS.map((f) => [f, f]), state.food)}
     <input class="field" data-input="food" maxlength="40" placeholder="Something else" aria-label="Something else they ate" value="${foodIsCustom ? esc(state.food) : ''}">
-    <h3>Who is it?</h3>
+    <h3>${mascot()}<span>Who is it?</span></h3>
     ${chips('who', PEOPLE.map((p) => [p, p]), state.who)}
     <label class="age">Age <input class="field" data-input="age" inputmode="numeric" maxlength="3" value="${esc(state.age)}"></label>
-    <h3>When did it start?</h3>
+    <h3>${mascot()}<span>When did it start?</span></h3>
     ${chips('startPick', STARTS, state.startPick)}
-    <h3>What else do you see?</h3>
+    <h3>${mascot()}<span>What else do you see?</span></h3>
     ${signButtons(SIGNS)}
   </section>`;
 }
@@ -116,17 +118,16 @@ function askScreen() {
   return `
   ${topbar()}
   <main>
-    <h1>What's happening to them?</h1>
+    <h1 class="wipe"><span class="wipe-new">What's happening to them?</span></h1>
     <p class="lead">They ate something and now something's wrong. Tap the first thing you see.</p>
     ${signButtons(SIGNS.filter((s) => s.level === 'severe'))}
     <h2 class="split">Or something smaller</h2>
     ${signButtons(SIGNS.filter((s) => s.level === 'mild'))}
     <footer class="foot">
-      <p>Clause can't diagnose anyone. If you're scared or unsure, call.</p>
+      <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
       <label>Emergency number
         <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select>
       </label>
-      <a href="about.html">How it works and where the rules come from</a>
     </footer>
   </main>
   <div class="dock">${callButton(`Call ${prefs.number}`, 'small')}</div>`;
@@ -230,15 +231,26 @@ function render({ focus = false } = {}) {
 
   const changed = document.body.dataset.screen !== screen;
   document.body.dataset.screen = screen;
-  document.querySelector('meta[name="theme-color"]').content =
-    { ask: '#0B3FA8', emergency: '#C4122F', watch: '#FFCB1F', 'card-red': '#C4122F', 'card-watch': '#FFCB1F' }[screen];
+  document.querySelector('meta[name="theme-color"]').content = COLORS[screen];
   app.innerHTML = html;
   if (changed) window.scrollTo(0, 0);
   if (focus && changed) app.querySelector('h1')?.focus({ preventScroll: true });
   save();
+  if (changed) document.dispatchEvent(new CustomEvent('screen', { detail: screen }));
 }
 
-function tapSign(id) {
+// The new color grows out of the exact spot that was tapped.
+function reveal(point, draw) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || calm || !point) return draw();
+  document.documentElement.style.setProperty('--x', `${point.x}px`);
+  document.documentElement.style.setProperty('--y', `${point.y}px`);
+  document.documentElement.dataset.reveal = '';
+  const t = document.startViewTransition(draw);
+  t.finished.finally(() => delete document.documentElement.dataset.reveal);
+}
+
+function tapSign(id, point) {
   const before = assess(state.signs).level;
   state.signs = state.signs.includes(id) ? state.signs.filter((s) => s !== id) : [...state.signs, id];
   state.startedAt ??= Date.now();
@@ -251,7 +263,8 @@ function tapSign(id) {
     if (spokenFor !== 'emergency') say(`This could be a severe allergic reaction. Call ${spokenNumber()} now.`);
     spokenFor = 'emergency';
   }
-  render({ focus: true });
+  if (after !== before && after !== 'none') reveal(point, () => render({ focus: true }));
+  else render({ focus: true });
 }
 
 function toast(text) {
@@ -278,7 +291,10 @@ const actions = {
 app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-sign],[data-act],[data-set]');
   if (!el) return;
-  if (el.dataset.sign) return tapSign(el.dataset.sign);
+  if (el.dataset.sign) {
+    const b = el.getBoundingClientRect();
+    return tapSign(el.dataset.sign, { x: e.clientX || b.x + b.width / 2, y: e.clientY || b.y + b.height / 2 });
+  }
   if (el.dataset.act) return actions[el.dataset.act]();
   const { set, value } = el.dataset;
   if (set === 'startPick') {
@@ -312,8 +328,14 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && wakeLock) { wakeLock = null; keepAwake(); }
 });
 
+// Drop ?practice from the address, so a bookmark or home screen icon always opens the real thing.
+if (prefs.practice) history.replaceState(null, '', location.pathname + location.hash);
+
 restore();
 render();
+
+// Everything above works without this. The animation is a bonus, never a requirement.
+import('./play.js').then((m) => m.start()).catch(() => {});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

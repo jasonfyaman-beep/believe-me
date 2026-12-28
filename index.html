@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Clause: allergic reaction help when nobody believes you</title>
-  <meta name="description" content="Tap what you see. If it could be a severe allergic reaction, Clause tells you to call 911 and gives you a card to show the people who think you're overreacting.">
-  <meta name="theme-color" content="#0B3FA8">
+  <title>Believe Me: allergic reaction help when they say you're overreacting</title>
+  <meta name="description" content="Tap what you see. If it could be a severe allergic reaction, Believe Me tells you to call 911 and gives you a card to show the people who think you're overreacting.">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -13,10 +13,93 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-screen="ask">
-  <div id="app"></div>
+  <canvas id="alarm" aria-hidden="true"></canvas>
+
+  <div class="home">
+    <aside class="intro">
+      <span data-mascot="intro-mascot"></span>
+      <p class="intro-head">For when it's an allergic reaction and they say you're overreacting.</p>
+      <p>Tap what you see. Believe Me tells you when to call 911, then makes a card that shows them the facts.</p>
+      <p class="intro-links"><a class="pill" href="?practice">Try it in practice mode</a> <a href="#story">See why I made it</a></p>
+    </aside>
+    <div id="app"></div>
+  </div>
+
   <noscript>
     <p class="noscript">Trouble breathing, a tight throat, swelling, or fainting after eating? Use an EpiPen if you have one and call 911 now.</p>
   </noscript>
+
+  <article id="story" class="story">
+    <section class="night">
+      <h2>What happened at my house</h2>
+      <div class="chat" data-play="chat">
+        <p class="bubble me">She's having an allergic reaction.</p>
+        <p class="bubble them">It's not that serious.</p>
+        <p class="bubble me">Her lips are burning. It's hard for her to breathe.</p>
+        <p class="bubble them">You're overreacting.</p>
+        <p class="clock">About 10 minutes later, I showed them a list of her symptoms</p>
+        <p class="bubble them last">Oh. This could actually be bad.</p>
+      </div>
+      <p class="after">She was okay. But the facts were the same the whole time. They just didn't believe them coming from me.</p>
+    </section>
+
+    <section class="how">
+      <h2>So now it doesn't have to come from you</h2>
+      <ol class="steps" data-play="steps">
+        <li>
+          <div class="scene scene-tap" aria-hidden="true"><span class="mini-tile"><span data-char="breathing"></span>Trouble breathing</span></div>
+          <h3>Tap what you see</h3>
+          <p>One tap is enough. Nothing to type, nothing to sign up for.</p>
+        </li>
+        <li>
+          <div class="scene scene-red" aria-hidden="true"><b>Call 911 now.</b></div>
+          <h3>It tells you when to call</h3>
+          <p>The screen turns red and your phone says it out loud, so everyone hears it.</p>
+        </li>
+        <li>
+          <div class="scene scene-card" aria-hidden="true"><div class="mini-tag"><i></i><b>Signs of a severe allergic reaction</b><span>Ate <strong>Peanuts</strong></span><span>Now <strong>Trouble breathing</strong></span></div></div>
+          <h3>Hold up the card</h3>
+          <p>Who, what they ate, what's happening, and what to do. Readable from across the table.</p>
+        </li>
+      </ol>
+      <p class="permission-line">You never have to convince anyone before you call.</p>
+    </section>
+
+    <section class="signs-story">
+      <h2>Every sign has a face</h2>
+      <p>When you're scared, reading is slow. Each one acts out what it feels like. Tap one to see it.</p>
+      <h3>Any one of these is an emergency</h3>
+      <div class="cast" data-cast="severe"></div>
+      <h3>One of these means keep watching. Two different ones means emergency.</h3>
+      <div class="cast small" data-cast="mild"></div>
+      <p>These rules are fixed and come from the emergency plan by FARE, a food allergy nonprofit. No AI decides anything while you use it, and it never tells you someone is fine. <a href="about.html">See the rules and sources</a></p>
+    </section>
+
+    <section class="number">
+      <div class="hundred" data-play="hundred" aria-hidden="true"></div>
+      <div>
+        <h2>About 22 in every 100 had no idea they were allergic</h2>
+        <p>That's from a survey of severe allergic reactions at more than 6,000 US schools. For those kids there's no plan on the fridge and no EpiPen in the bag. <a href="https://www.eurekalert.org/news-releases/918806">Read about the survey</a></p>
+      </div>
+    </section>
+
+    <section class="keep">
+      <canvas id="dawn" aria-hidden="true"></canvas>
+      <div class="keep-card">
+        <h2>Put it on your phone before you need it</h2>
+        <p><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.</p>
+        <p><b>Android:</b> open it in Chrome, tap the menu, then Add to Home screen.</p>
+        <a class="pill" href="?practice">Practice once now</a>
+      </div>
+    </section>
+
+    <footer class="end">
+      <p>Made by Vivan, a high school student, for HackTheCure 2026. The story and the decisions are his. Claude, an AI from Anthropic, wrote the code.</p>
+      <p>Believe Me can't diagnose anyone and hasn't been reviewed by a doctor. It doesn't replace 911, an EpiPen, or a doctor's plan.</p>
+      <p><a href="about.html">Rules and sources</a> <a href="https://github.com/jasonfyaman-beep/believe-me">Code</a></p>
+    </footer>
+  </article>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>

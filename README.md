@@ -1,4 +1,4 @@
-# Clause
+# Believe Me
 
 **For when someone is having an allergic reaction and nobody believes you.**
 
@@ -26,7 +26,12 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 
 ## Run it
 
-It's plain HTML, CSS, and JavaScript with no dependencies.
+It's plain HTML, CSS, and JavaScript. The animation library ([Motion](https://github.com/motiondivision/motion), MIT) is bundled in `vendor/`, and the emergency tool still works if it fails to load.
+
+- `rules.js`: the safety rules
+- `app.js`: the tool itself
+- `characters.js`: the symptom characters
+- `play.js` and `field.js`: animation only
 
 ```
 python3 -m http.server 8000

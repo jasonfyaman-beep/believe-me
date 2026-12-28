@@ -1,7 +1,7 @@
 // Saves the page on the phone so it opens with no signal.
 // Network first, so a safety fix always reaches people who are online.
-const CACHE = 'clause-1';
-const FILES = ['./', 'index.html', 'about.html', 'styles.css', 'app.js', 'rules.js', 'manifest.webmanifest',
+const CACHE = 'believe-me-2';
+const FILES = ['./', 'index.html', 'about.html', 'styles.css', 'app.js', 'rules.js', 'characters.js', 'play.js', 'field.js', 'vendor/motion.js', 'manifest.webmanifest',
   'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
@@ -10,7 +10,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('clause-') && k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k.startsWith('believe-me-') && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
