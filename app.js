@@ -1,5 +1,5 @@
-import { SIGNS, assess } from './rules.js';
-import { character, mascot } from './characters.js';
+import { SIGNS, assess } from './rules.js?v=1228173733';
+import { character, mascot } from './characters.js?v=1228173733';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -335,7 +335,7 @@ restore();
 render();
 
 // Everything above works without this. The animation is a bonus, never a requirement.
-import('./play.js').then((m) => m.start()).catch(() => {});
+import('./play.js?v=1228173733').then((m) => m.start()).catch(() => {});
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

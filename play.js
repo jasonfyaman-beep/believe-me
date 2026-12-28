@@ -1,9 +1,9 @@
 // The motion layer. Springs come from Motion (motion.dev). If this file fails
 // to load, the tool still works exactly the same, just without the bounce.
-import { animate, inView, stagger } from './vendor/motion.js';
-import { character, mascot } from './characters.js';
-import { SIGNS } from './rules.js';
-import { paintField } from './field.js';
+import { animate, inView, stagger } from './vendor/motion.js?v=1228173733';
+import { character, mascot } from './characters.js?v=1228173733';
+import { SIGNS } from './rules.js?v=1228173733';
+import { paintField } from './field.js?v=1228173733';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pop = { type: 'spring', stiffness: 420, damping: 22 };
