@@ -6,7 +6,28 @@ You tap what you see, or type it. If it could be a severe food allergy reaction,
 
 While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from every screen and plays a beat to push to (110 a minute). You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
-Try it safely: add `?practice` to the address. Calls are turned off in practice mode.
+**[Open it](https://jasonfyaman-beep.github.io/believe-me/)** or **[try it safely in practice mode](https://jasonfyaman-beep.github.io/believe-me/?practice)**, where calls are turned off.
+
+![The sign list, the red Call 911 screen, the card you hold up, and the allergy card you fill in ahead of time](docs/screens.jpg)
+
+## Why it matters
+
+This started with a real peanut reaction in my family. I said it was serious and nobody believed me. About 10 minutes later I sent a screenshot of the warning signs from ChatGPT, and that's what got through.
+
+- In a survey of 6,019 US schools, [about 22% of severe reactions](https://www.rti.org/publication/epipen4schools-pilot-survey-occurrence-anaphylaxis-triggers-epinephrine-administration-u-school-sett) (187 of 852) happened to people with no known allergy. There's often no plan and no EpiPen yet.
+- In a study of [408 patients, average age 7](https://pubmed.ncbi.nlm.nih.gov/28711194/), only 36% got epinephrine before they reached emergency care. At home it was 36 of 114. At school it was 30 of 49.
+
+So the gap isn't only knowing the signs. It's getting the people in the room to act.
+
+**Who it's for:** kids, siblings, friends and sitters who see a food reaction and aren't being taken seriously.
+
+## What's different
+
+First aid guides tell you what to do. This one is built to convince someone else:
+
+- It says the warning **out loud**, so it isn't just you saying it.
+- It turns what you tapped into a **card they can read**, and the card flips to face them.
+- It shows **where every step comes from**.
 
 ## The rules
 
@@ -25,6 +46,15 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 - It does not diagnose, and it does not replace 911, epinephrine, or a doctor's plan.
 - It has not been reviewed by a doctor.
 - Testing with real people has not happened yet. Results will go here, good or bad.
+
+## What could go wrong, and what's next
+
+| Problem | What we do now | What's next |
+|---|---|---|
+| Someone trusts it over a doctor | It never says "you're fine," and it always points to 911 or an adult | A doctor checks every step |
+| It calls 911 when it wasn't needed | The rules copy FARE's plan and don't add extra alarms, except the burning lips choice above | Test the wording with real families |
+| No signal | The whole site saves itself on the first visit | Get it onto phones ahead of time through schools |
+| English only | Short, plain words | Spanish first |
 
 ## Run it
 
@@ -48,6 +78,8 @@ npm test
 
 ## Sources
 
+- [EpiPen4Schools survey, 2015](https://www.rti.org/publication/epipen4schools-pilot-survey-occurrence-anaphylaxis-triggers-epinephrine-administration-u-school-sett)
+- [Epinephrine before the emergency department, 2017](https://pubmed.ncbi.nlm.nih.gov/28711194/)
 - [FARE: symptoms](https://www.foodallergy.org/symptoms)
 - [FARE: Emergency Care Plan (PDF)](https://www.vdh.virginia.gov/content/uploads/sites/58/ECP-FAAP-FARE-Food-Allergy-and-Anaphylaxis-Emergency-Care-Plan.pdf)
 - [American Red Cross: anaphylaxis](https://www.redcross.org/take-a-class/resources/articles/anaphylaxis-awareness-and-response)
@@ -66,4 +98,4 @@ Vivan came up with the idea from something that happened at home, and made the p
 
 Fonts: Apple devices use their own system font. Everything else uses [Inter](https://github.com/rsms/inter) by The Inter Project Authors, under the SIL Open Font License.
 
-Look: the clean type and motion were inspired by a concept video by @washukumar531 on X, and the grainy green by a gradient study by @SujinBuilds on X. The characters, code, and graphics here are our own.
+Look: the clean type and motion were inspired by a concept video by @washukumar531 on X, and the grainy color by a gradient study by @SujinBuilds on X. The characters, code, and graphics here are our own.
