@@ -4,7 +4,7 @@
 
 You tap what you see, or type it. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
-While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and when to start CPR. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
+While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from every screen and plays a beat to push to (110 a minute). You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
 Try it safely: add `?practice` to the address. Calls are turned off in practice mode.
 
@@ -33,9 +33,11 @@ It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from s
 - `rules.js`: the safety rules
 - `ask.js`: the "type it or ask a question" box. Not AI: it matches words to a fixed list of signs and written answers
 - `app.js`: the tool itself
+- `cpr.js`: the CPR beat
 - `profile.js`: the allergy card saved on the phone
 - `shapes.js`: the symptom characters, drawn in code
-- `motion.js`, `ribs.js`, `more.js`: movement, the ribbed glass background, and the lower half of the page
+- `motion.js`, `glow.js`, `more.js`: movement, the green background, and the lower half of the page
+- `sw.js`: saves the whole site on the first visit, so it opens with no signal
 
 ```
 python3 -m http.server 8000
@@ -50,6 +52,9 @@ npm test
 - [FARE: Emergency Care Plan (PDF)](https://www.vdh.virginia.gov/content/uploads/sites/58/ECP-FAAP-FARE-Food-Allergy-and-Anaphylaxis-Emergency-Care-Plan.pdf)
 - [American Red Cross: anaphylaxis](https://www.redcross.org/take-a-class/resources/articles/anaphylaxis-awareness-and-response)
 - [Mayo Clinic: anaphylaxis first aid](https://www.mayoclinic.org/first-aid/first-aid-anaphylaxis/basics/ART-20056608)
+- [American Heart Association: how to perform CPR](https://www.heart.org/-/media/Files/Nation-of-Lifesavers/How-to-Perform-CPR-Infographic.pdf?sc_lang=en)
+- [Apple: Emergency SOS via satellite](https://support.apple.com/en-mk/101573)
+- [National Allergy Council: positioning](https://nationalallergycouncil.org.au/resources/anaphylaxis-resources/positioning)
 - [Harvard Health: epinephrine](https://www.health.harvard.edu/blog/epinephrine-is-the-only-effective-treatment-for-anaphylaxis-2020070920523)
 - [AAAAI: epinephrine myths](https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/epinephrine)
 - [AAFP: anaphylaxis](https://www.aafp.org/pubs/afp/issues/2011/1115/p1111.html)
@@ -61,4 +66,4 @@ Vivan came up with the idea from something that happened at home, and made the p
 
 Fonts: Apple devices use their own system font. Everything else uses [Inter](https://github.com/rsms/inter) by The Inter Project Authors, under the SIL Open Font License.
 
-Look: the clean type and motion were inspired by a concept video by @washukumar531 on X, and the ribbed glass by a gradient study by @SujinBuilds on X. The characters, code, and graphics here are our own.
+Look: the clean type and motion were inspired by a concept video by @washukumar531 on X, and the grainy green by a gradient study by @SujinBuilds on X. The characters, code, and graphics here are our own.

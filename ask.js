@@ -26,27 +26,32 @@ const FOOD = [
 // "no hives", "without a rash": not a sign.
 const NOT = /\b(?:no|without|isn'?t any|not any)(?: any| a| more)? (?:hives|rash|swelling|cough\w*|vomiting|fever|bumps|dizziness)/g;
 
+// Not breathing, or won't wake up: this goes straight to CPR.
+const CPR = /\bcpr\b|(?:not|stopped|isn'?t|aren'?t|quit) (?:breath|mov|respond|waking)|no (?:pulse|heartbeat)|won'?t (?:wake|respond|move|breathe)|unconscious|unresponsive|heart (?:has )?stopped/;
+
 export const QUESTIONS = [
+  { id: 'cpr', find: CPR,
+    q: 'How do I do CPR?', a: ['Lay them on their back on the floor. Put the heel of one hand on the middle of the chest and your other hand on top.', 'Push down hard, at least 2 inches, 100 to 120 times a minute. Let the chest come back up each time. Don\'t stop until help takes over.'], from: 'American Heart Association, Mayo Clinic' },
+  { id: 'epi', find: /how (?:do|to|does)(?: \w+){0,4} (?:epi|inject|pen\b)|use (?:an? |the )?epi|where(?: \w+){0,3} inject/,
+    q: 'How do I use an EpiPen?', a: ['Take it out of the clear tube.', 'Make a fist around it, orange tip down. Pull the blue cap straight up. Keep your fingers off the orange tip.', 'Push it hard into the middle of the outer thigh until it clicks. Hold for 3 seconds.', 'Take it out. Rub the spot for 10 seconds, then call 911.', 'Another brand, or a nasal spray? Follow the pictures on its label.'], from: 'FARE' },
   { id: 'none', find: /(?:no|don'?t have|without|forgot|can'?t find|lost|don'?t got)(?: \w+){0,3} (?:epi|epinephrine|auto ?injector|pen\b)/,
     q: "What if there's no EpiPen?", a: ['Call 911 right away and tell them there\'s no epinephrine, so the ambulance brings it.', 'At school or a restaurant? Ask if they keep a spare one.'], from: 'Harvard Health, FARE' },
+  { id: 'signal', find: /no (?:signal|service|bars|reception|cell|wifi|internet)|(?:can'?t|won'?t|not) (?:call|connect|go through)|(?:forest|woods|hiking|camping|middle of nowhere)|satellite|offline/,
+    q: "What if there's no signal?", a: ['Call 911 anyway. Even if your own carrier has no bars, your phone tries every other network it can reach.', 'iPhone 14 or newer: if the call won\'t connect, tap Emergency Text via Satellite. Go outside, where you can see the sky.', 'This page keeps working with no signal.'], from: 'Apple' },
   { id: 'wrong', find: /wrong|not sure|unsure|maybe it'?s|overreact|false alarm|how do i know|is it (?:serious|bad|an? allerg)|don'?t believe/,
     q: "What if I'm wrong?", a: ['Call anyway. When in doubt, FARE says to give epinephrine and call 911.', 'Waiting on a real reaction is more dangerous than an EpiPen they turn out not to need.', 'You don\'t need anyone\'s permission to call.'], from: 'FARE, Harvard Health' },
   { id: 'benadryl', find: /benadryl|antihistamine|zyrtec|claritin|allegra|allergy (?:med|pill)|inhaler|medicine/,
     q: 'Can I just give Benadryl?', a: ['Not for a serious reaction. Pills like Benadryl can take 30 to 60 minutes to start working.', 'An EpiPen works in minutes. Use it first, then call 911.'], from: 'AAAAI, Mayo Clinic' },
   { id: 'better', find: /better|went away|going away|gone now|fine now|okay now|ok now|hospital|\ber\b|emergency room/,
     q: 'They feel better. Do we still go to the ER?', a: ['Yes. A reaction can come back hours later, even with no more of the food.', 'They usually need to be watched at the hospital for several hours.'], from: 'Mayo Clinic, AAFP' },
+  { id: 'say', find: /what (?:do|should) (?:i|we) (?:say|tell)|tell 911|say to 911/,
+    q: 'What do I say to 911?', a: ['"Someone is having anaphylaxis. They may need epinephrine." Then give the address.', 'Stay on the line. They\'ll tell you what to do.'], from: 'FARE' },
   { id: 'hives', find: /(?:no|without|don'?t have|any)(?: \w+){0,2} (?:hives|rash)/,
     q: 'There are no hives. Can it still be a reaction?', a: ['Yes. Some serious reactions have no hives or rash at all.'], from: 'UNC Pediatrics' },
   { id: 'fast', find: /how (?:fast|long|soon|quick)|when does/,
     q: 'How fast does it happen?', a: ['Usually 5 to 30 minutes after eating. Sometimes it takes hours, so keep watching.'], from: 'AAFP' },
   { id: 'drink', find: /drink|water|\bfood\b|\beat (?:something|anything)|make (?:them|her|him) (?:throw|vomit)/,
     q: 'Can they drink water?', a: ['No. Don\'t give them anything to drink. If they\'re throwing up, turn them on their side so they don\'t choke.'], from: 'Mayo Clinic' },
-  { id: 'epi', find: /how (?:do|to|does)(?: \w+){0,4} (?:epi|inject|pen\b)|use (?:an? |the )?epi|where(?: \w+){0,3} inject/,
-    q: 'How do I use an EpiPen?', a: ['Take it out of the clear tube.', 'Make a fist around it, orange tip down. Pull the blue cap straight up.', 'Push it hard into the middle of the outer thigh until it clicks. Hold for 3 seconds.', 'Take it out. Rub the spot for 10 seconds, then call 911.', 'Different brand? Follow the pictures on its label.'], from: 'FARE' },
-  { id: 'say', find: /what (?:do|should) (?:i|we) (?:say|tell)|tell 911|say to 911/,
-    q: 'What do I say to 911?', a: ['"Someone is having anaphylaxis. They may need epinephrine." Then give the address.', 'Stay on the line. They\'ll tell you what to do.'], from: 'FARE' },
-  { id: 'cpr', find: /cpr|(?:not|stopped|isn'?t|won'?t) (?:breath|mov|wak|respond)|unconscious/,
-    q: 'What if they stop breathing or moving?', a: ['Call 911 and start CPR. Push down on the middle of the chest, about 100 times a minute, until help takes over.'], from: 'Mayo Clinic' },
 ];
 
 const clean = (text) => text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
@@ -54,15 +59,15 @@ const clean = (text) => text.toLowerCase().replace(/[\u2018\u2019]/g, "'").repla
 /** What did they type? Signs, a food, and at most two answers. */
 export function understand(text) {
   const raw = clean(text);
-  if (!raw) return { signs: [], food: '', answers: [] };
+  if (!raw) return { signs: [], food: '', answers: [], cpr: false };
   const said = raw.replace(NOT, ' ');
   let signs = WORDS.filter(([, words]) => words.test(said)).map(([id]) => id);
   if (signs.includes('hives-many')) signs = signs.filter((id) => id !== 'hives-few');
   if (signs.includes('vomiting')) signs = signs.filter((id) => id !== 'nausea');
-  const answers = QUESTIONS.filter((item) => item.find.test(raw)).slice(0, 2);
+  const answers = QUESTIONS.filter((item) => item.find.test(raw)).sort((a, b) => (b.id === 'cpr') - (a.id === 'cpr')).slice(0, 2);
   // "Can I give Benadryl for hives?" is a question, not a report.
   const asking = /\?$|^(?:what|how|can|should|do|does|is|when|where|why|could)\b/.test(raw);
   if (asking && answers.length) signs = [];
   const food = FOOD.find(([, words]) => words.test(raw))?.[0] || '';
-  return { signs, food, answers };
+  return { signs, food, answers, cpr: CPR.test(raw) };
 }

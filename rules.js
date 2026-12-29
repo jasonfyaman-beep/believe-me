@@ -12,9 +12,9 @@
 
 export const SIGNS = [
   // Severe signs
-  { id: 'breathing', noun: 'Trouble breathing', short: 'Breathing', area: 'lungs', level: 'severe', label: 'Trouble breathing', sub: 'Wheezing, short of breath, coughing a lot', card: 'Trouble breathing', plan: 'Shortness of breath, wheezing, repetitive cough' },
-  { id: 'throat', noun: 'A tight throat', short: 'Throat', area: 'throat', level: 'severe', label: 'Throat tight or hoarse', sub: 'Or hard to swallow', card: 'Throat tight or hard to swallow', plan: 'Tight or hoarse throat, trouble breathing or swallowing' },
-  { id: 'swelling', noun: 'A swelling tongue or lips', short: 'Swelling', area: 'mouth', level: 'severe', label: 'Tongue or lips swelling', sub: 'Clearly bigger than normal', card: 'Tongue or lips swelling', plan: 'Significant swelling of the tongue or lips' },
+  { id: 'breathing', tile: 'Or coughing a lot', noun: 'Trouble breathing', short: 'Breathing', area: 'lungs', level: 'severe', label: 'Trouble breathing', sub: 'Wheezing, short of breath, coughing a lot', card: 'Trouble breathing', plan: 'Shortness of breath, wheezing, repetitive cough' },
+  { id: 'throat', tile: 'Or hard to swallow', noun: 'A tight throat', short: 'Throat', area: 'throat', level: 'severe', label: 'Throat tight or hoarse', sub: 'Or hard to swallow', card: 'Throat tight or hard to swallow', plan: 'Tight or hoarse throat, trouble breathing or swallowing' },
+  { id: 'swelling', tile: 'Bigger than normal', noun: 'A swelling tongue or lips', short: 'Swelling', area: 'mouth', level: 'severe', label: 'Tongue or lips swelling', sub: 'Clearly bigger than normal', card: 'Tongue or lips swelling', plan: 'Significant swelling of the tongue or lips' },
   { id: 'faint', noun: 'Fainting or dizziness', short: 'Dizzy', area: 'heart', level: 'severe', label: 'Faint or dizzy', sub: 'Pale or blue skin, weak pulse', card: 'Faint, dizzy, pale, or blue', plan: 'Pale or bluish skin, faintness, weak pulse, dizziness' },
   { id: 'hives-many', noun: 'Hives all over', short: 'Hives', area: 'skin', level: 'severe', label: 'Hives all over', sub: 'Or red skin all over', card: 'Hives or redness all over', plan: 'Many hives over body, widespread redness' },
   { id: 'vomiting', noun: 'Throwing up again and again', short: 'Vomiting', area: 'gut', level: 'severe', label: 'Keeps throwing up', sub: 'Or really bad diarrhea', card: 'Keeps throwing up or bad diarrhea', plan: 'Repetitive vomiting, severe diarrhea' },

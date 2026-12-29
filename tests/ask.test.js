@@ -56,6 +56,19 @@ test('someone who stopped breathing is an emergency and gets the CPR answer', ()
   assert.ok(r.answers.some((a) => a.id === 'cpr'));
 });
 
+test('not breathing or not waking up goes to CPR', () => {
+  for (const s of ['she is not breathing', "he won't wake up", 'he stopped breathing', 'unconscious', 'how do i do cpr', 'my friend isnt responding']) {
+    assert.ok(understand(s).cpr, s);
+    assert.equal(understand(s).answers[0].id, 'cpr', s);
+  }
+  for (const s of ["she can't breathe", 'itchy mouth', 'dizzy', 'hard to breathe']) assert.equal(understand(s).cpr, false, s);
+});
+
+test('knows what to say about no signal', () => {
+  assert.equal(understand('we are in the woods with no signal').answers[0].id, 'signal');
+  assert.equal(understand("call won't go through").answers[0].id, 'signal');
+});
+
 test('every id is real and every answer names its source', () => {
   const ids = new Set(SIGNS.map((s) => s.id));
   for (const s of ["can't breathe", 'throat tight', 'swollen tongue', 'dizzy', 'hives everywhere', 'vomiting', 'confused', 'itchy lips', 'rash', 'nausea', 'sneezing']) {
