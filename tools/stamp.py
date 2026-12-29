@@ -7,7 +7,7 @@ def swap(name, pattern):
     f = root / name
     f.write_text(re.sub(pattern, lambda m: f'{m[1]}?v={v}{m[2]}', f.read_text()))
 for page in ('index.html',):
-    swap(page, r'((?:href|src)="(?:styles\.css|(?:app|rules|shapes|ask|profile|motion|cpr|opening|guides)\.js))(?:\?v=\w+)?(")')
+    swap(page, r'((?:href|src)="(?:styles\.css|(?:app|rules|shapes|ask|profile|motion|cpr|opening|guides|lang)\.js))(?:\?v=\w+)?(")')
 for script in ('app.js', 'more.js'):
     swap(script, r"((?:from |import\()'\./[\w./-]+\.js)(?:\?v=\w+)?(')")
 sw = root / 'sw.js'

@@ -1,11 +1,12 @@
-import { SIGNS, assess } from './rules.js?v=1229015453';
-import { shape } from './shapes.js?v=1229015453';
-import { understand, QUESTIONS } from './ask.js?v=1229015453';
-import { loadCard, setupForm } from './profile.js?v=1229015453';
-import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1229015453';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1229015453';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1229015453';
-import { opening } from './opening.js?v=1229015453';
+import { SIGNS, assess } from './rules.js?v=1229021542';
+import { shape } from './shapes.js?v=1229021542';
+import { understand, QUESTIONS } from './ask.js?v=1229021542';
+import { loadCard, setupForm } from './profile.js?v=1229021542';
+import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1229021542';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1229021542';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1229021542';
+import { LANGS } from './lang.js?v=1229021542';
+import { opening } from './opening.js?v=1229021542';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -21,7 +22,7 @@ const $ = (q) => app.querySelector(q);
 
 const fresh = () => ({
   signs: [], food: '', otherFood: false, who: '', age: '', startedAt: null, startPick: '',
-  view: 'main', cpr: false, pen: false, body: '', breaths: true, flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
+  view: 'main', lang: 'en', cpr: false, pen: false, body: '', breaths: true, flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
 });
 
 let state = fresh();
@@ -334,11 +335,26 @@ function watchScreen(result) {
   </main>`;
 }
 
+const tongue = () => LANGS[state.lang] || null;
+
+/** The two lines on the card that keep changing, in the card's language. */
+function cardTimes() {
+  const L = tongue();
+  if (!L) return { started: startedText(), epi: epiText() };
+  const m = state.startedAt ? Math.max(0, Math.floor((Date.now() - state.startedAt) / 60000)) : 0;
+  const e = Math.floor(epiSeconds() / 60);
+  return {
+    started: state.startPick !== '' && state.startPick >= 20 ? (m >= 60 ? L.hour : L.over(m)) : m < 1 ? L.now : L.ago(m),
+    epi: e < 1 ? L.usedNow : L.used(e),
+  };
+}
+
 function cardScreen(result) {
+  const L = tongue();
   const red = result.level === 'emergency';
   const card = savedFor();
   const age = state.age || card?.age;
-  const who = [state.who, age && `age ${age}`].filter(Boolean).join(', ');
+  const who = [L?.people[state.who] || state.who, age && (L ? L.age(age) : `age ${age}`)].filter(Boolean).join(', ');
   const steps = red
     ? [state.epiAt ? 'EpiPen used. If they aren\'t better 5 minutes after, they may need a second.' : 'Use an EpiPen now if there is one.',
        `Call ${prefs.number}. Say "anaphylaxis."`,
@@ -348,21 +364,25 @@ function cardScreen(result) {
        'Tell their parents or emergency contact.',
        'Follow their allergy plan if a doctor gave them one.',
        `Any new or worse sign: use an EpiPen if there is one and call ${prefs.number}.`];
+  if (L) steps.splice(0, 9, ...(red ? [state.epiAt ? L.epiUsed : L.epi, ...L.red(prefs.number)] : L.watch(prefs.number)));
+  const times = cardTimes();
+  const label = L?.facts || { who: 'Who', ate: 'Ate', allergic: 'Allergic to', noticed: 'Noticed', started: 'Started', pen: 'EpiPen' };
   const fact = (k, v, live = '') => (v ? `<div><dt>${k}</dt><dd ${live ? `data-live="${live}"` : ''}>${esc(v)}</dd></div>` : '');
   return `
-  <main class="card ${state.flipped ? 'flipped' : ''}">
+  <main class="card ${state.flipped ? 'flipped' : ''}" lang="${state.lang}">
     <div class="card-top">
-      <h1 tabindex="-1">${red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
-      <ul>${result.signs.map((s) => `<li>${shape(s.id)}<span>${s.card}</span></li>`).join('')}</ul>
+      <h1 tabindex="-1">${L ? L.title[red ? 0 : 1] : red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
+      <ul>${result.signs.map((s) => `<li>${shape(s.id)}<span>${L ? L.signs[s.id] : s.card}</span></li>`).join('')}</ul>
     </div>
     <div class="card-rest">
-      <p class="risk">${red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
+      <p class="risk">${L ? L.risk[red ? 0 : 1] : red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
       <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-      <dl>${fact('Who', who)}${fact('Ate', state.food)}${fact('Allergic to', card?.allergies)}${fact(startedLabel(), startedText(), 'started')}${state.epiAt ? fact('EpiPen', epiText(), 'epi') : fact('EpiPen', card?.pen)}</dl>
-      <p class="soft">From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross</p>
+      <dl>${fact(label.who, who)}${fact(label.ate, L?.foods[state.food] || state.food)}${fact(label.allergic, card?.allergies)}${fact(state.startPick === '' ? label.noticed : label.started, times.started, 'started')}${state.epiAt ? fact(label.pen, times.epi, 'epi') : fact(label.pen, card?.pen)}</dl>
+      <p class="soft">${L ? L.from : 'From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross'}</p>
     </div>
   </main>
   <div class="tools">
+    <div class="tongues" role="group" aria-label="Card language">${Object.entries(LANGS).map(([id, l]) => `<button data-act="lang" data-lang="${id}" lang="${id}" aria-pressed="${id === state.lang}">${l?.name || 'English'}</button>`).join('')}</div>
     <button data-act="flip">${icon('flip')}Flip</button>
     <button data-act="text">${icon('text')}Text it</button>
   </div>`;
@@ -656,6 +676,7 @@ const actions = {
     window.scrollTo({ top: state.flipped ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
     save();
   },
+  lang(el) { state.lang = el.dataset.lang; render(); document.querySelector(`[data-lang="${state.lang}"]`)?.focus({ preventScroll: true }); },
   epi() { state.epiAt = Date.now(); render(); },
   pen() {
     state.pen = true;
@@ -751,11 +772,12 @@ setInterval(() => {
     if (el && el.textContent !== text) el.textContent = text;
   };
   if (state.cpr) put('cpr', clock(cprSeconds()));
-  put('started', startedText());
+  const times = cardTimes();
+  put('started', times.started);
   if (!state.epiAt) { toldSecond = false; return; }
   put('clock', clock(epiSeconds()));
   put('advice', epiAdvice());
-  put('epi', epiText());
+  put('epi', times.epi);
   if (epiSeconds() >= 300 && !toldSecond) { toldSecond = true; navigator.vibrate?.([200, 100, 200]); say('It has been 5 minutes since the EpiPen. If they are not better, use a second one.'); }
 }, 1000);
 
@@ -775,7 +797,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1229015453').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=1229021542').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

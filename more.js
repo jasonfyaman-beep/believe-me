@@ -1,8 +1,8 @@
 // Everything under the tool: the card you fill in ahead of time, the rules, and the questions.
-import { shape } from './shapes.js?v=1229015453';
-import { QUESTIONS } from './ask.js?v=1229015453';
-import { wordsIn, words, onSee, calm } from './motion.js?v=1229015453';
-import { glow } from './glow.js?v=1229015453';
+import { shape } from './shapes.js?v=1229021542';
+import { QUESTIONS } from './ask.js?v=1229021542';
+import { wordsIn, words, onSee, calm } from './motion.js?v=1229021542';
+import { glow } from './glow.js?v=1229021542';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];

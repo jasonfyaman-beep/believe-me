@@ -274,8 +274,8 @@ body[data-screen='cpr'] { --bg: var(--ink); --fg: #fff; background: radial-gradi
 /* ---------- The card you hold up: fills the whole screen ---------- */
 
 body[data-screen^='card'] { background: #fff; }
-.card { background: #fff; color: var(--ink); padding-bottom: calc(4.5rem + var(--safe)); }
-.card.flipped { rotate: 180deg; padding-bottom: 1rem; margin-bottom: calc(4rem + var(--safe)); }
+.card { background: #fff; color: var(--ink); padding-bottom: calc(7.5rem + var(--safe)); }
+.card.flipped { rotate: 180deg; padding-bottom: 1rem; margin-bottom: calc(7rem + var(--safe)); }
 .card-top { background: var(--bg); color: var(--fg); padding: 0.5rem var(--side) 1.5rem; border-radius: 0 0 1.75rem 1.75rem; }
 .card h1 { font-weight: 590; font-size: clamp(2.125rem, 9.8vw, 3.25rem); line-height: 1.06; letter-spacing: -0.015em; }
 .card-top ul { display: grid; gap: 0.5rem; padding-top: 1.25rem; }
@@ -290,7 +290,12 @@ body[data-screen='card-red'] .risk { color: var(--red); }
 .card dd { margin: 0; font-weight: 510; font-size: 1.1875rem; line-height: 1.3; overflow-wrap: anywhere; }
 .card ol { list-style: decimal; padding: 0.25rem 0 0.75rem 1.375rem; line-height: 1.38; }
 .card ol li { padding: 0.125rem 0 0.125rem 0.125rem; }
-.tools { position: fixed; inset: auto 0 0; z-index: 4; display: flex; justify-content: center; gap: clamp(1.5rem, 9vw, 3.5rem); background: #fff; padding-bottom: var(--safe); }
+.tools { position: fixed; inset: auto 0 0; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 clamp(1.5rem, 9vw, 3.5rem); background: #fff; padding-bottom: var(--safe); }
+.tongues { flex: 0 0 min(26rem, 100% - 2 * var(--side)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; margin: 0.5rem 0 0.125rem; padding: 0.25rem; border-radius: var(--r); background: var(--fill); }
+.tools .tongues button { justify-content: center; min-height: 2.5rem; border-radius: 0.8125rem; }
+.tools .tongues [aria-pressed='true'] { background: var(--ink); color: #fff; }
+.card[lang='hi'] h1 { line-height: 1.3; letter-spacing: 0; }
+.card[lang='hi'] :is(li, .risk, dd) { line-height: 1.5; }
 .tools button { padding: 0 0.5rem; display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; font-weight: 510; }
 
 .toast { position: fixed; inset: auto var(--side) calc(1rem + var(--safe)); max-width: 28rem; margin: 0 auto; border-radius: var(--r); background: var(--ink); color: #fff; padding: 1rem var(--side); text-align: center; z-index: 6; animation: arrive 0.35s var(--settle); }
