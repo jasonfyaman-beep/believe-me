@@ -1,10 +1,10 @@
-import { SIGNS, assess } from './rules.js?v=1228205646';
-import { shape } from './shapes.js?v=1228205646';
-import { understand, QUESTIONS } from './ask.js?v=1228205646';
-import { loadCard, setupForm } from './profile.js?v=1228205646';
-import { startBeat, stopBeat, setQuiet, cprSeconds } from './cpr.js?v=1228205646';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1228205646';
-import { landing } from './landing.js?v=1228205646';
+import { SIGNS, assess } from './rules.js?v=1229013351';
+import { shape } from './shapes.js?v=1229013351';
+import { understand, QUESTIONS } from './ask.js?v=1229013351';
+import { loadCard, setupForm } from './profile.js?v=1229013351';
+import { startBeat, stopBeat, setQuiet, cprSeconds } from './cpr.js?v=1229013351';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1229013351';
+import { opening } from './opening.js?v=1229013351';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -238,7 +238,7 @@ function askScreen() {
     </div>
     <form class="say" data-say>
       <label for="say">Or type it, or ask a question</label>
-      <div class="say-line"><input id="say" class="write" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" maxlength="160" placeholder="She can't breathe and her lips burn"><button class="go">Go</button></div>
+      <div class="say-line"><input id="say" class="write" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" maxlength="160" placeholder="Can't breathe, lips burn"><button class="go">Go</button></div>
       <div class="heard" aria-live="polite">${heardHTML()}</div>
       <p class="tries">${['none', 'wrong', 'benadryl'].map((id) => `<button type="button" data-ask="${id}">${QUESTIONS.find((q) => q.id === id).q}</button>`).join('')}</p>
     </form>
@@ -408,9 +408,9 @@ function onBeat(n) {
 
 let opened = false;
 function arrive(screen) {
-  if (calm) return;
-  if (screen === 'ask' && !opened && !state.signs.length) landing([...app.querySelectorAll('.signs .art')].filter((a) => a.getBoundingClientRect().top < innerHeight));
+  if (!opened) opening(screen === 'ask' ? document.querySelector('#top .call') : null, calm);
   opened = true;
+  if (calm) return;
   if (screen === 'emergency') {
     wordsIn($('.shout'), { step: 45, from: 'translate3d(0, 0.7em, 0)' });
     if (innerWidth >= 1088) $('.alarm-rest').animate({ transform: ['translate3d(100%, 0, 0)', 'none'] }, { duration: 650, easing: SETTLE });
@@ -431,7 +431,7 @@ let turning = 0;
 function reveal(from, draw) {
   const next = assess(state.signs).level;
   if (calm || !from) { draw(); return; }
-  document.querySelectorAll('.slab, .rider').forEach((old) => old.remove());
+  document.querySelectorAll('.open, .slab, .rider').forEach((old) => old.remove());
   const { left, top, width, height } = from.getBoundingClientRect();
   const art = from.querySelector('.art');
   const spot = art?.getBoundingClientRect();
@@ -496,7 +496,6 @@ function render({ focus = false } = {}) {
   if (screen !== 'cpr') stopBeat();
   document.body.dataset.screen = screen;
   document.querySelector('meta[name="theme-color"]').content = COLORS[screen];
-  app.classList.toggle('arriving', changed && !opened);
   topEl.innerHTML = header(screen);
   app.innerHTML = html;
   if (!changed && typing) $('#say').value = typing;
@@ -703,7 +702,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1228205646').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=1229013351').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

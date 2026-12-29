@@ -11,16 +11,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="modulepreload" href="rules.js?v=1228205646">
-  <link rel="modulepreload" href="shapes.js?v=1228205646">
-  <link rel="modulepreload" href="ask.js?v=1228205646">
-  <link rel="modulepreload" href="profile.js?v=1228205646">
-  <link rel="modulepreload" href="cpr.js?v=1228205646">
-  <link rel="modulepreload" href="motion.js?v=1228205646">
-  <link rel="modulepreload" href="landing.js?v=1228205646">
-  <link rel="stylesheet" href="styles.css?v=1228205646">
+  <link rel="modulepreload" href="rules.js?v=1229013351">
+  <link rel="modulepreload" href="shapes.js?v=1229013351">
+  <link rel="modulepreload" href="ask.js?v=1229013351">
+  <link rel="modulepreload" href="profile.js?v=1229013351">
+  <link rel="modulepreload" href="cpr.js?v=1229013351">
+  <link rel="modulepreload" href="motion.js?v=1229013351">
+  <link rel="modulepreload" href="opening.js?v=1229013351">
+  <link rel="stylesheet" href="styles.css?v=1229013351">
 </head>
 <body data-screen="ask">
+  <div class="open" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="#fff" d="M25 9h50a18 18 0 0 1 18 18v29a18 18 0 0 1-18 18H49L30 91c-3 2.700-7 .6-7-3.400V74A18 18 0 0 1 7 56V27A18 18 0 0 1 25 9z"/><g fill="#C8102E"><circle cx="36" cy="38" r="5.6"/><circle cx="58" cy="38" r="5.6"/></g></svg></div>
   <header id="top"></header>
   <div id="app"></div>
   <p id="status" class="unseen" role="status"></p>
@@ -44,12 +45,12 @@
           <li>
             <h3>Fill in an allergy card</h3>
             <form class="mine" data-mine autocomplete="off">
-              <p class="fill">It's for <input class="write" name="name" maxlength="24" aria-label="Their name" placeholder="name"></p>
+              <p class="fill">Name <input class="write" name="name" maxlength="24" aria-label="Their name" placeholder="Who it's for"></p>
               <p class="fill">Age <input class="write short" name="age" inputmode="numeric" maxlength="3" aria-label="Their age" placeholder="?"></p>
-              <p class="fill">Allergic to <input class="write" name="allergies" maxlength="60" aria-label="What they are allergic to" placeholder="peanuts, milk"></p>
-              <p class="fill">EpiPen is <input class="write" name="pen" maxlength="60" aria-label="Where the EpiPen is" placeholder="in the blue backpack"></p>
-              <p class="fill">Text <input class="write" name="contact" maxlength="24" aria-label="Who to text" placeholder="Mom"></p>
-              <p class="fill">at <input class="write" name="phone" type="tel" maxlength="20" aria-label="Their phone number" placeholder="phone number"></p>
+              <p class="fill">Allergic to <input class="write" name="allergies" maxlength="60" aria-label="What they are allergic to" placeholder="Peanuts, milk"></p>
+              <p class="fill">EpiPen is <input class="write" name="pen" maxlength="60" aria-label="Where the EpiPen is" placeholder="Blue backpack"></p>
+              <p class="fill">Text who <input class="write" name="contact" maxlength="24" aria-label="Who to text" placeholder="Mom"></p>
+              <p class="fill">Phone <input class="write" name="phone" type="tel" maxlength="20" aria-label="Their phone number" placeholder="Number"></p>
               <button class="solid" type="submit">Save it on this phone</button>
               <p class="note" data-mine-note role="status">One tap fills it in during an emergency. It never leaves your phone unless you text it.</p>
             </form>
@@ -60,7 +61,7 @@
             <button class="solid small" data-act="practice">Start practice</button>
           </li>
         </ol>
-        <p class="number"><label>Not in the US? Emergency number <select id="number"></select></label></p>
+        <p class="number"><label><span>Not in the US?<br>Emergency number</span> <select id="number"></select></label></p>
       </div>
     </section>
 
@@ -108,6 +109,6 @@
       </div>
     </footer>
   </div>
-  <script type="module" src="app.js?v=1228205646"></script>
+  <script type="module" src="app.js?v=1229013351"></script>
 </body>
 </html>

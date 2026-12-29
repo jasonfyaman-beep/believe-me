@@ -36,7 +36,7 @@ It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from s
 - `cpr.js`: the CPR beat
 - `profile.js`: the allergy card saved on the phone
 - `shapes.js`: the symptom characters, drawn in code
-- `motion.js`, `landing.js`, `glow.js`, `more.js`: movement, the opening, the green background, and the lower half of the page
+- `motion.js`, `opening.js`, `glow.js`, `more.js`: movement, the opening, the grainy color, and the lower half of the page
 - `sw.js`: saves the whole site on the first visit, so it opens with no signal
 
 ```
