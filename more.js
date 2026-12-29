@@ -1,14 +1,14 @@
 // Everything under the tool: the card you fill in ahead of time, the rules, and the questions.
-import { shape } from './shapes.js?v=1229013351';
-import { QUESTIONS } from './ask.js?v=1229013351';
-import { wordsIn, words, onSee, calm } from './motion.js?v=1229013351';
-import { glow } from './glow.js?v=1229013351';
+import { shape } from './shapes.js?v=1229015453';
+import { QUESTIONS } from './ask.js?v=1229015453';
+import { wordsIn, words, onSee, calm } from './motion.js?v=1229015453';
+import { glow } from './glow.js?v=1229015453';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
 
 $$('[data-shape]').forEach((el) => { el.innerHTML = shape(el.dataset.shape); });
-$('[data-questions]').innerHTML = QUESTIONS.map((item) => `<details><summary>${item.q}</summary><div>${item.a.map((line) => `<p>${line}</p>`).join('')}<p class="soft">From ${item.from}</p></div></details>`).join('');
+$('[data-questions]').innerHTML = QUESTIONS.map((item) => `<details><summary>${item.q}</summary><div>${item.a.map((line) => `<p>${line}</p>`).join('')}${item.open ? `<button class="solid small" data-act="${item.open[0]}">${item.open[1]}</button>` : ''}<p class="soft">From ${item.from}</p></div></details>`).join('');
 
 // Saving itself: happens on the first visit, with nothing to tap. The note only
 // shows once the copy is really on the phone.

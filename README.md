@@ -4,7 +4,7 @@
 
 You tap what you see, or type it. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
-While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from every screen and plays a beat to push to (110 a minute). You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
+While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it plays a beat to push to (110 a minute), stops after 30 pushes for 2 breaths, then starts again. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
 **[Open it](https://jasonfyaman-beep.github.io/believe-me/)** or **[try it safely in practice mode](https://jasonfyaman-beep.github.io/believe-me/?practice)**, where calls are turned off.
 
@@ -63,7 +63,8 @@ It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from s
 - `rules.js`: the safety rules
 - `ask.js`: the "type it or ask a question" box. Not AI: it matches words to a fixed list of signs and written answers
 - `app.js`: the tool itself
-- `cpr.js`: the CPR beat
+- `cpr.js`: the CPR beat and the stop for 2 breaths
+- `guides.js`: the CPR and EpiPen words and pictures for each body size
 - `profile.js`: the allergy card saved on the phone
 - `shapes.js`: the symptom characters, drawn in code
 - `motion.js`, `opening.js`, `glow.js`, `more.js`: movement, the opening, the grainy color, and the lower half of the page
@@ -85,6 +86,10 @@ npm test
 - [American Red Cross: anaphylaxis](https://www.redcross.org/take-a-class/resources/articles/anaphylaxis-awareness-and-response)
 - [Mayo Clinic: anaphylaxis first aid](https://www.mayoclinic.org/first-aid/first-aid-anaphylaxis/basics/ART-20056608)
 - [American Heart Association: how to perform CPR](https://www.heart.org/-/media/Files/Nation-of-Lifesavers/How-to-Perform-CPR-Infographic.pdf?sc_lang=en)
+- [American Heart Association: 2025 CPR guidelines, highlights](https://cpr.heart.org/-/media/CPR-Files/2025-documents-for-cpr-heart-edits-posting/Resuscitation-Science/252500_Hghlghts_2025ECCGuidelines.pdf?sc_lang=en)
+- [American Red Cross: child and baby CPR](https://www.redcross.org/take-a-class/cpr/performing-cpr/child-baby-cpr)
+- [MedlinePlus: baby CPR](https://medlineplus.gov/ency/article/000011.htm)
+- [EpiPen: how to use it (PDF)](https://www.epipen.com/-/media/epipencom/assets/pdf/epi_2020_0273_us_howtousepdf.pdf?la=en)
 - [Apple: Emergency SOS via satellite](https://support.apple.com/en-mk/101573)
 - [National Allergy Council: positioning](https://nationalallergycouncil.org.au/resources/anaphylaxis-resources/positioning)
 - [Harvard Health: epinephrine](https://www.health.harvard.edu/blog/epinephrine-is-the-only-effective-treatment-for-anaphylaxis-2020070920523)

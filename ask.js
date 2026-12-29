@@ -31,9 +31,9 @@ const CPR = /\bcpr\b|(?:not|stopped|isn'?t|aren'?t|quit) (?:breath|mov|respond|w
 
 export const QUESTIONS = [
   { id: 'cpr', find: CPR,
-    q: 'How do I do CPR?', a: ['Lay them on their back on the floor. Put the heel of one hand on the middle of the chest and your other hand on top.', 'Push down hard, at least 2 inches, 100 to 120 times a minute. Let the chest come back up each time. Don\'t stop until help takes over.'], from: 'American Heart Association, Mayo Clinic' },
+    q: 'How do I do CPR?', open: ['cpr', 'Start CPR now'], a: ['Push hard and fast in the middle of the chest, 30 times. Then give 2 breaths. Repeat.', 'Adult or teen: two hands, at least 2 inches. Child: one or two hands, about 2 inches. Baby under 1: two thumbs, about 1\u00BD inches.'], from: 'American Heart Association, Red Cross' },
   { id: 'epi', find: /how (?:do|to|does)(?: \w+){0,4} (?:epi|inject|pen\b)|use (?:an? |the )?epi|where(?: \w+){0,3} inject/,
-    q: 'How do I use an EpiPen?', a: ['Take it out of the clear tube.', 'Make a fist around it, orange tip down. Pull the blue cap straight up. Keep your fingers off the orange tip.', 'Push it hard into the middle of the outer thigh until it clicks. Hold for 3 seconds.', 'Take it out. Rub the spot for 10 seconds, then call 911.', 'Another brand, or a nasal spray? Follow the pictures on its label.'], from: 'FARE' },
+    q: 'How do I use an EpiPen?', open: ['pen', 'Show me with pictures'], a: ['1. Blue cap off. Pull it straight up.', '2. Push the orange end hard into the outer thigh until it clicks. Through clothes is fine.', '3. Hold for 3 seconds. Then call 911.'], from: 'EpiPen, FARE' },
   { id: 'none', find: /(?:no|don'?t have|without|forgot|can'?t find|lost|don'?t got)(?: \w+){0,3} (?:epi|epinephrine|auto ?injector|pen\b)/,
     q: "What if there's no EpiPen?", a: ['Call 911 right away and tell them there\'s no epinephrine, so the ambulance brings it.', 'At school or a restaurant? Ask if they keep a spare one.'], from: 'Harvard Health, FARE' },
   { id: 'signal', find: /no (?:signal|service|bars|reception|cell|wifi|internet)|(?:can'?t|won'?t|not) (?:call|connect|go through)|(?:forest|woods|hiking|camping|middle of nowhere)|satellite|offline/,

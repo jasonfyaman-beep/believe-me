@@ -85,7 +85,8 @@ h3 { font-size: 1.25rem; line-height: 1.25; }
 .mini { border-radius: 0.6875rem; position: relative; height: 2.25rem; padding: 0 0.8125rem; font-size: 0.9375rem; }
 .mini::after { content: ''; position: absolute; inset: -0.6875rem -0.375rem; }
 #top:not([data-screen='ask'] *) .mini { background: #fff; color: var(--red); }
-body[data-screen='watch'] #top .mini, body[data-screen='card-watch'] #top .mini { background: var(--red); color: #fff; }
+body[data-screen='cpr'] #top { background: linear-gradient(var(--ink) 70%, rgb(11 11 12 / 0)); }
+body:is([data-screen='watch'], [data-screen='card-watch'], [data-screen='pen']) #top .mini { background: var(--red); color: #fff; }
 .practice { font-size: 0.9375rem; padding-bottom: 0.5rem; }
 .practice button { text-decoration: underline; text-underline-offset: 0.22em; padding: 0.375rem; margin-left: 0.25rem; }
 .bar-end { gap: 0.5rem; }
@@ -219,19 +220,56 @@ summary::after { content: ''; flex: none; width: 0.5rem; height: 0.5rem; border:
 /* ---------- CPR ---------- */
 
 html:has([data-screen='cpr']) { background: var(--ink); }
-body[data-screen='cpr'] { --bg: var(--ink); --fg: #fff; background: var(--ink); color: #fff; }
-.cpr { max-width: 32rem; margin: 0 auto; padding: 0.25rem var(--side) calc(3rem + var(--safe)); }
-.cpr h1 { font-weight: 590; font-size: clamp(2.125rem, 9.4vw, 3rem); line-height: 1.05; letter-spacing: -0.015em; white-space: nowrap; }
-.press { position: relative; height: 12.5rem; margin: 1.25rem 0 0.75rem; overflow: hidden; }
-.press-block { border-radius: 1.75rem; position: absolute; inset: 0 0 4.25rem; background: var(--red); display: grid; place-items: center; font-size: 5.5rem; line-height: 1; font-weight: 590; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; will-change: transform; }
-.press-floor { border-radius: 0.75rem; position: absolute; inset: auto 0 0; height: 1.5rem; background: #3A3A3D; }
-.cpr-time { font-size: 1.1875rem; font-variant-numeric: tabular-nums; }
-.cpr .huge { min-height: 4rem; font-size: 1.5rem; margin-top: 1rem; }
-.cpr-steps { display: grid; gap: 1.125rem; padding: 2rem 0; font-size: 1.1875rem; line-height: 1.4; color: #CFCFD2; }
+body[data-screen='cpr'] { --bg: var(--ink); --fg: #fff; background: radial-gradient(38rem 34rem at 82% 17rem, rgb(200 16 46 / 0.55), rgb(200 16 46 / 0) 70%), radial-gradient(26rem 26rem at 0 44rem, rgb(120 0 28 / 0.5), rgb(120 0 28 / 0) 70%), var(--ink); color: #fff; }
+.cpr { position: relative; isolation: isolate; max-width: 32rem; margin: 0 auto; padding: 0.25rem var(--side) calc(3rem + var(--safe)); overflow-x: clip; }
+.bodies { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 0.375rem; padding: 0.375rem; border-radius: 1.125rem; background: rgb(255 255 255 / 0.12); }
+.bodies button { display: grid; justify-items: center; align-content: center; min-height: 3.25rem; border-radius: 0.8125rem; line-height: 1.2; white-space: nowrap; }
+.bodies b { font-weight: 590; font-size: 1.0625rem; }
+.bodies span { font-size: 0.8125rem; color: #C9C9CD; }
+.bodies [aria-pressed='true'] { background: #fff; color: var(--ink); }
+.bodies [aria-pressed='true'] span { color: var(--soft); }
+.cpr h1 { padding-top: 1.125rem; font-weight: 590; font-size: clamp(2rem, 9.4vw, 3rem); line-height: 1.05; letter-spacing: -0.015em; white-space: nowrap; }
+.press { position: relative; height: 11.5rem; margin: 1.125rem 0 3.75rem; }
+.press-block { border-radius: 1.75rem; position: absolute; inset: 0 0 3.75rem; background: var(--red); display: grid; place-items: center; font-size: 5.5rem; line-height: 1; font-weight: 590; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-align: center; will-change: transform; transition: background-color 0.25s; }
+.press-floor { border-radius: 0.75rem; position: absolute; inset: auto 0 0; height: 1.375rem; background: #3A3A3F; transition: opacity 0.25s; }
+.ring { z-index: -1; position: absolute; inset: 0 0 3.75rem; border: 2px solid #FF4A5E; border-radius: 1.75rem; opacity: 0; pointer-events: none; }
+.line { position: absolute; inset: auto -2rem -3.75rem; height: 3.25rem; overflow: hidden; z-index: -1; }
+.pulse { position: absolute; left: 0; top: 0; width: 100rem; height: 100%; stroke: rgb(255 74 94 / 0.55); stroke-width: 3; fill: none; stroke-linejoin: round; animation: pulse 0.5454s linear infinite; }
+.pulse path { vector-effect: non-scaling-stroke; }
+@keyframes pulse { to { transform: translate3d(-12.5rem, 0, 0); } }
+/* The stop for breaths: blue, bigger words, nothing pushing. */
+.resting .press-block { background: var(--blue); font-size: 2.5rem; letter-spacing: -0.01em; }
+.resting .press-floor { opacity: 0; }
+.resting .pulse { animation-play-state: paused; }
+.cpr-now { min-height: 3.375rem; font-size: 1.1875rem; line-height: 1.4; font-weight: 510; text-wrap: pretty; }
+.cpr .huge { width: 100%; min-height: 4rem; font-size: 1.5rem; margin-top: 0.5rem; }
+.cpr-line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 1rem; padding-top: 0.5rem; font-variant-numeric: tabular-nums; }
+.cpr-cards { display: grid; gap: 0.75rem; padding: 1.25rem 0 0; }
+.cpr-cards li { padding: 1rem 1.25rem 1.375rem; border-radius: var(--r-big); background: #1B1B1E; color: #D4D4D8; font-size: 1.125rem; line-height: 1.4; }
+.cpr-cards h2 { padding: 0.75rem 0 0.375rem; font-weight: 590; color: #fff; }
+.cpr-cards p + p { padding-top: 0.5rem; }
+.cpr-cards b { font-weight: 590; color: #fff; }
+.scene { display: block; width: 100%; max-height: 12.5rem; }
+.cpr-steps { display: grid; gap: 0.875rem; padding: 2rem 0 1.5rem; font-size: 1.0625rem; line-height: 1.4; color: #CFCFD2; }
 .cpr-steps b { font-weight: 590; color: #fff; }
 .cpr .soft { color: #A5A5AA; }
-.cpr .link { margin-top: 0.75rem; }
 .solid.urgent { background: var(--red); }
+
+/* ---------- EpiPen, in three pictures ---------- */
+
+.pen { max-width: 32rem; margin: 0 auto; padding: 0.5rem var(--side) calc(3rem + var(--safe)); }
+.pen h1 { font-size: clamp(2rem, 9.4vw, 3rem); line-height: 1.1; padding-bottom: 1rem; }
+.pen-steps { display: grid; gap: 1.75rem; }
+.pen-pic { position: relative; overflow: hidden; border-radius: var(--r-big); background: var(--card); }
+.pen-pic .scene { max-height: 15rem; }
+.pen-steps h2 { display: flex; align-items: center; gap: 0.75rem; padding: 0.875rem 0 0.25rem; font-weight: 590; }
+.pen-steps h2 span { flex: none; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 0.6875rem; background: var(--ink); color: #fff; font-size: 1.25rem; }
+.pen-steps p { font-size: 1.1875rem; line-height: 1.4; }
+.pen-count { position: absolute; right: 1rem; top: 1rem; display: grid; place-items: center; width: 8.5rem; height: 6.5rem; padding: 0.5rem; border-radius: 1.25rem; background: var(--red); color: #fff; font-weight: 590; font-size: 1.375rem; line-height: 1.15; text-align: center; }
+.pen-end { display: grid; gap: 0.75rem; padding-top: 1.75rem; }
+.pen-end .huge { background: var(--red); color: #fff; min-height: 4rem; font-size: 1.5rem; }
+.pen-end p { font-size: 1.0625rem; }
+.pen-end b { font-weight: 590; }
 
 /* ---------- The card you hold up: fills the whole screen ---------- */
 
@@ -325,12 +363,17 @@ body[data-screen='card-red'] .risk { color: var(--red); }
   .shout { font-size: min(7.4vw, 13.5vh); }
   .also { padding-top: 1.75rem; }
 
-  .cpr { max-width: 72rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 5rem; padding-top: 2rem; }
-  .cpr-top { grid-row: 1 / 4; }
-  .cpr-steps { padding-top: 0; }
-  .press { height: 40vh; }
+  .cpr { max-width: 76rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 4rem; padding-top: 1rem; }
+  .cpr-top { grid-row: 1 / 5; }
+  .cpr-cards { grid-template-columns: 1fr 1fr; padding-top: 0; }
+  .cpr-cards li { font-size: 1rem; }
+  .press { height: 38vh; }
   .press-block { font-size: 9rem; }
+  .resting .press-block { font-size: 4rem; }
   .cpr .link { justify-self: start; }
+  .pen { max-width: 76rem; }
+  .pen-steps { grid-template-columns: repeat(3, 1fr); }
+  .pen-end { max-width: 30rem; }
   .card { max-width: none; }
   .card-top, .card-rest { padding-inline: max(var(--side), calc(50vw - 24rem)); }
   .card h1 { max-width: 14ch; }
@@ -355,5 +398,5 @@ body[data-screen='card-red'] .risk { color: var(--red); }
 }
 @media (min-width: 68rem) and (max-height: 48rem) { .tile .art { width: 4rem; height: 4rem; } .row { padding-block: 0.375rem; } .signs h2.soft { padding-top: 0.75rem; } .also { padding-top: 1rem; } .big-two { padding-top: 1rem; } .huge { min-height: 4.25rem; } }
 @media (max-width: 30rem) { .brand.tight > span { display: none; } }
-@media (max-width: 350px) { .cpr h1 { white-space: normal; } .also-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } :root { --side: 1rem; } .brand > span { display: none; } .tile .art { width: 3.5rem; height: 3.5rem; } .fill { grid-template-columns: 5.25rem minmax(0, 1fr); font-size: 1rem; } .steps > li { grid-template-columns: 3rem 1fr; gap: 0.875rem; } .steps .pic { width: 3rem; height: 3rem; } }
+@media (max-width: 350px) { .cpr h1 { white-space: normal; } .bodies b { font-size: 0.9375rem; } .bodies span { font-size: 0.75rem; } .pen-count { width: 6.5rem; height: 5.5rem; font-size: 1.125rem; } .also-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } :root { --side: 1rem; } .brand > span { display: none; } .tile .art { width: 3.5rem; height: 3.5rem; } .fill { grid-template-columns: 5.25rem minmax(0, 1fr); font-size: 1rem; } .steps > li { grid-template-columns: 3rem 1fr; gap: 0.875rem; } .steps .pic { width: 3rem; height: 3rem; } }
 @media (prefers-reduced-motion: reduce) { *, ::after { animation: none !important; transition: none !important; } }
