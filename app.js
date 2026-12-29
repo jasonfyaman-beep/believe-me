@@ -1,9 +1,10 @@
-import { SIGNS, assess } from './rules.js?v=1228202050';
-import { shape } from './shapes.js?v=1228202050';
-import { understand, QUESTIONS } from './ask.js?v=1228202050';
-import { loadCard, setupForm } from './profile.js?v=1228202050';
-import { startBeat, stopBeat, setQuiet, cprSeconds } from './cpr.js?v=1228202050';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1228202050';
+import { SIGNS, assess } from './rules.js?v=1228205646';
+import { shape } from './shapes.js?v=1228205646';
+import { understand, QUESTIONS } from './ask.js?v=1228205646';
+import { loadCard, setupForm } from './profile.js?v=1228205646';
+import { startBeat, stopBeat, setQuiet, cprSeconds } from './cpr.js?v=1228205646';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1228205646';
+import { landing } from './landing.js?v=1228205646';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -141,7 +142,9 @@ function header(screen) {
   const sound = `<button class="nav" data-act="mute" aria-label="${prefs.muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}">${icon(prefs.muted ? 'muted' : 'sound')}</button>`;
   return `
   <div class="bar">
-    <button class="brand" data-act="home" aria-label="Believe Me, back to the start">${shape('mascot')}<span>Believe Me</span></button>
+    ${screen === 'ask'
+      ? `<button class="brand" data-act="top" aria-label="Believe Me, top of the page">${shape('mascot')}<span>Believe Me</span></button>`
+      : `<button class="back" data-act="back">${icon('back')}Back</button>`}
     <span class="bar-end">
       ${['emergency', 'watch', 'cpr'].includes(screen) ? sound : ''}
       ${screen === 'cpr' ? '' : '<button class="mini cpr-link" data-act="cpr">CPR</button>'}
@@ -226,6 +229,7 @@ function askScreen() {
   <main class="ask">
     <h1>Allergic reaction?<br>Tap what you see.</h1>
     ${cprBar()}
+    ${state.signs.length ? `<button class="resume" data-act="resume"><span class="art">${SIGNS.filter((s) => state.signs.includes(s.id)).slice(0, 4).map((s) => `<i>${shape(s.id)}</i>`).join('')}</span><b>See what to do</b></button>` : ''}
     <div class="signs">
       <div class="tiles">${severe.slice(0, 3).map(tile).join('')}</div>
       <div class="rows">${severe.slice(3).map(row).join('')}</div>
@@ -359,7 +363,6 @@ function cardScreen(result) {
     </div>
   </main>
   <div class="tools">
-    <button data-act="back">${icon('back')}Back</button>
     <button data-act="flip">${icon('flip')}Flip</button>
     <button data-act="text">${icon('text')}Text it</button>
   </div>`;
@@ -385,7 +388,7 @@ function cprScreen() {
       <li><b>Child or baby?</b> Child: about 2 inches, one or two hands. Baby under 1: about 1\u00BD inches. If you know how, give 2 breaths after every 30 pushes.</li>
     </ol>
     <p class="soft">From the American Heart Association and Mayo Clinic. This isn't a replacement for a CPR class.</p>
-    <button class="link" data-act="home">${state.signs.length ? 'Back to the reaction' : 'Back to the start'}</button>
+    <button class="link" data-act="back">${state.signs.length ? 'Back to the reaction' : 'Back to the start'}</button>
   </main>`;
 }
 
@@ -403,8 +406,11 @@ function onBeat(n) {
 
 // ---------- motion ----------
 
+let opened = false;
 function arrive(screen) {
   if (calm) return;
+  if (screen === 'ask' && !opened && !state.signs.length) landing([...app.querySelectorAll('.signs .art')].filter((a) => a.getBoundingClientRect().top < innerHeight));
+  opened = true;
   if (screen === 'emergency') {
     wordsIn($('.shout'), { step: 45, from: 'translate3d(0, 0.7em, 0)' });
     if (innerWidth >= 1088) $('.alarm-rest').animate({ transform: ['translate3d(100%, 0, 0)', 'none'] }, { duration: 650, easing: SETTLE });
@@ -456,6 +462,7 @@ function reveal(from, draw) {
 
 // ---------- drawing ----------
 
+const DEPTH = { ask: 0, watch: 1, emergency: 1, 'card-red': 2, 'card-watch': 2, cpr: 3 };
 function render({ focus = false } = {}) {
   const result = assess(state.signs);
   if (result.level === 'none') state.view = 'main';
@@ -465,6 +472,8 @@ function render({ focus = false } = {}) {
   if (state.cpr) {
     screen = 'cpr';
     html = cprScreen();
+  } else if (state.view === 'list') {
+    html = askScreen();
   } else if (state.view === 'card') {
     screen = result.level === 'emergency' ? 'card-red' : 'card-watch';
     html = cardScreen(result);
@@ -479,13 +488,15 @@ function render({ focus = false } = {}) {
   }
 
   const changed = shown !== screen;
+  // Each new screen is one step in the phone's history, so swiping back works too.
+  if (changed && shown && DEPTH[screen] > DEPTH[shown]) history.pushState({ step: screen }, '');
   const typing = $('#say')?.value;
   const open = $('.how')?.open;
   shown = screen;
   if (screen !== 'cpr') stopBeat();
   document.body.dataset.screen = screen;
   document.querySelector('meta[name="theme-color"]').content = COLORS[screen];
-  app.classList.toggle('arriving', changed);
+  app.classList.toggle('arriving', changed && !opened);
   topEl.innerHTML = header(screen);
   app.innerHTML = html;
   if (!changed && typing) $('#say').value = typing;
@@ -508,8 +519,13 @@ function toast(text) {
 
 /** Every new set of signs goes through here, tapped or typed. */
 function setSigns(ids, from) {
-  const before = assess(state.signs).level;
+  // From the list, taking a sign off keeps you on the list. Adding one moves you on.
+  const list = state.view === 'list';
+  const added = ids.length > state.signs.length;
+  const before = list ? 'none' : assess(state.signs).level;
   state.signs = ids;
+  if (list && !added) { if (!ids.length) state.view = 'main'; render(); return; }
+  state.view = 'main';
   if (ids.length) state.startedAt ??= Date.now();
   const after = assess(ids).level;
   if (after === 'emergency' && before !== 'emergency') {
@@ -549,9 +565,37 @@ function hear(found) {
   if (!calm) $('.heard').animate({ opacity: [0, 1], transform: ['translate3d(0, 0.75rem, 0)', 'none'] }, { duration: 380, easing: SETTLE });
 }
 
+/** One step back: CPR or the card to the reaction, the reaction to the list of signs. */
+function goBack() {
+  window.speechSynthesis?.cancel();
+  if (state.cpr) state.cpr = false;
+  else if (state.view === 'card') { state.view = 'main'; state.flipped = false; }
+  else if (state.signs.length && state.view !== 'list') state.view = 'list';
+  else return;
+  leave(() => render({ focus: true }));
+}
+addEventListener('popstate', goBack);
+
+// The screen you're leaving slides down and off, and the last one is already there.
+function leave(draw) {
+  if (calm) { draw(); return; }
+  const slab = document.createElement('div');
+  slab.className = 'slab';
+  slab.style.background = COLORS[shown];
+  draw();
+  document.body.append(slab);
+  slab.animate({ transform: ['none', 'translate3d(0, 101%, 0)'] }, { duration: 420, easing: RAMP, fill: 'both' });
+  setTimeout(() => slab.remove(), 420);
+}
+
 const actions = {
   show() { state.view = 'card'; keepAwake(); render({ focus: true }); },
-  back() { state.view = 'main'; state.flipped = false; render({ focus: true }); },
+  back() {
+    // The phone's own back swipe and this button do the same thing.
+    if (history.state?.step) history.back(); else goBack();
+  },
+  top() { window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); },
+  resume(el) { state.view = 'main'; reveal(el, () => render({ focus: true })); },
   flip() {
     state.flipped = !state.flipped;
     $('.card').classList.toggle('flipped', state.flipped);
@@ -586,11 +630,6 @@ const actions = {
     // Runs inside the tap, so the phone lets the sound play.
     startBeat(onBeat, prefs.muted);
     say('Push hard and fast, in the middle of the chest.');
-  },
-  home() {
-    if (state.cpr) { state.cpr = false; window.speechSynthesis?.cancel(); render({ focus: true }); return; }
-    if (state.view === 'card') { actions.back(); return; }
-    window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' });
   },
   mute() { prefs.muted = !prefs.muted; setQuiet(prefs.muted); if (prefs.muted) window.speechSynthesis?.cancel(); topEl.innerHTML = header(shown); save(); },
   practice() { prefs.practice = !prefs.practice; actions.restart(); window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); },
@@ -664,7 +703,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1228202050').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=1228205646').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
