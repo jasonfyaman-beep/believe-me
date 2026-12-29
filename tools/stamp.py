@@ -6,9 +6,9 @@ root = pathlib.Path(__file__).parent.parent
 def swap(name, pattern):
     f = root / name
     f.write_text(re.sub(pattern, lambda m: f'{m[1]}?v={v}{m[2]}', f.read_text()))
-for page in ('index.html', 'about.html'):
-    swap(page, r'((?:href|src)="(?:styles\.css|app\.js|rules\.js|shapes\.js))(?:\?v=\w+)?(")')
-for script in ('app.js', 'play.js'):
+for page in ('index.html', 'story.html'):
+    swap(page, r'((?:href|src)="(?:styles\.css|story\.css|app\.js|story\.js|rules\.js|shapes\.js|motion\.js))(?:\?v=\w+)?(")')
+for script in ('app.js', 'story.js'):
     swap(script, r"((?:from |import\()'\./[\w./-]+\.js)(?:\?v=\w+)?(')")
 sw = root / 'sw.js'
 sw.write_text(re.sub(r"believe-me-\w+", f'believe-me-{v}', sw.read_text(), count=1))

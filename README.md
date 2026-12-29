@@ -28,12 +28,13 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 
 ## Run it
 
-It's plain HTML, CSS, and JavaScript. The animation library ([Motion](https://github.com/motiondivision/motion), MIT) is bundled in `vendor/`, and the emergency tool still works if it fails to load.
+It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from scratch, and the emergency tool still works if it fails.
 
 - `rules.js`: the safety rules
 - `app.js`: the tool itself
 - `shapes.js`: the symptom characters, drawn in code
-- `play.js` and `field.js`: motion and the grainy background, nothing else
+- `motion.js`: smooth movement with motion blur
+- `story.html`, `story.js`, `ribs.js`: the story page and its ribbed glass background
 
 ```
 python3 -m http.server 8000
@@ -52,4 +53,6 @@ npm test
 
 Vivan came up with the idea from something that happened at home, and made the product decisions. Claude (Anthropic) wrote the code and helped with research. Built from scratch for HackTheCure 2026, starting December 28, 2026.
 
-Font: [Inter](https://github.com/rsms/inter) by The Inter Project Authors, under the SIL Open Font License.
+Fonts: Apple devices use their own system font. Everything else uses [Inter](https://github.com/rsms/inter) by The Inter Project Authors, under the SIL Open Font License.
+
+Look: the clean type and motion were inspired by a concept video by @washukumar531 on X, and the ribbed glass by a gradient study by @SujinBuilds on X. The characters, code, and graphics here are our own.

@@ -1,16 +1,16 @@
-import { SIGNS, assess } from './rules.js?v=1228184509';
-import { shape } from './shapes.js?v=1228184509';
+import { SIGNS, assess } from './rules.js?v=1228191006';
+import { shape } from './shapes.js?v=1228191006';
+import { blurIn, wordsIn, RAMP, calm } from './motion.js?v=1228191006';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
 const STARTS = [[0, 'Just now'], [5, '5 min ago'], [10, '10 min ago'], [20, '20+ min ago']];
 const NUMBERS = ['911', '112', '999'];
 const STORE = 'believe-me-v1';
-const COLORS = { ask: '#FFF6EE', emergency: '#C40F2A', watch: '#FFD27A', 'card-red': '#C40F2A', 'card-watch': '#FFD27A' };
+const COLORS = { ask: '#FDFDFD', emergency: '#C8102E', watch: '#FFD23F', 'card-red': '#C8102E', 'card-watch': '#FFD23F' };
 
 const app = document.getElementById('app');
 const root = document.documentElement;
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
 
 const fresh = () => ({
@@ -112,15 +112,14 @@ const ICON = {
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
 
-function topbar() {
+function topbar({ story = false } = {}) {
   return `
   <header class="top">
-    <span class="brand"><span data-slot="mascot">${shape('mascot')}</span>Believe Me</span>
+    <span class="brand">${shape('mascot')}Believe Me</span>
     <span class="top-actions">
-      ${prefs.practice
-        ? '<button class="mini on" data-act="practice">Stop practice</button>'
-        : '<button class="mini" data-act="practice">Practice</button>'}
-      <button class="round" data-act="mute" aria-label="${prefs.muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}">${icon(prefs.muted ? 'muted' : 'sound')}</button>
+      ${story && !prefs.practice ? '<a class="nav" href="story.html">Story</a>' : ''}
+      <button class="nav" data-act="practice">${prefs.practice ? 'Stop practice' : 'Practice'}</button>
+      <button class="nav" data-act="mute" aria-label="${prefs.muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}">${icon(prefs.muted ? 'muted' : 'sound')}</button>
     </span>
   </header>
   ${prefs.practice ? '<p class="practice" role="status">Practice mode. Calls are off.</p>' : ''}`;
@@ -130,12 +129,12 @@ const pressed = (s) => `aria-pressed="${state.signs.includes(s.id)}"`;
 
 const tile = (s) => `
   <button class="tile" data-sign="${s.id}" ${pressed(s)}>
-    <span class="art" data-slot="${s.id}">${shape(s.id)}</span><span class="name">${s.label}</span>
+    <span class="art">${shape(s.id)}</span><span class="name">${s.label}</span>
   </button>`;
 
 const row = (s) => `
   <button class="row" data-sign="${s.id}" ${pressed(s)}>
-    <span class="art" data-slot="${s.id}">${shape(s.id)}</span><span class="words"><span class="name">${s.label}</span><span class="sub">${s.sub}</span></span>
+    <span class="art">${shape(s.id)}</span><span class="words"><span class="name">${s.label}</span><span class="sub">${s.sub}</span></span>
   </button>`;
 
 function signList(list) {
@@ -150,7 +149,7 @@ function signList(list) {
 const chips = (name, options, current) => `<div class="chips">${options.map(([value, label]) => `
   <button class="chip" data-set="${name}" data-value="${esc(value)}" aria-pressed="${String(current) === String(value)}">${esc(label)}</button>`).join('')}</div>`;
 
-const asks = (text) => `<h3 class="asks">${shape('mascot')}<span>${text}</span></h3>`;
+const asks = (text) => `<h3 class="asks">${text}</h3>`;
 
 function details() {
   const foodIsCustom = state.food && !FOODS.includes(state.food);
@@ -176,17 +175,16 @@ function details() {
 
 function askScreen() {
   return `
-  ${topbar()}
+  ${topbar({ story: true })}
   <main class="ask">
-    <h1>Allergic reaction?<br>Tap what you see.</h1>
-    <div class="sheet">${signList(SIGNS)}</div>
+    <h1><span>Allergic reaction?</span> <span>Tap what you see.</span></h1>
+    <div class="list">${signList(SIGNS)}</div>
   </main>
-  <div class="dock stay">${callButton(`Call ${prefs.number}`)}</div>
+  <div class="dock">${callButton(`Call ${prefs.number}`)}</div>
   <footer class="foot">
-      <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
-      <label>Emergency number <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-      <p class="links"><a href="about.html">How it works and sources</a></p>
-      <p>Made by Vivan, a high school student. An AI, Claude, wrote the code. No doctor has reviewed it yet.</p>
+    <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
+    <label>Emergency number <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <p><a href="story.html">Why I made this, how it works, and sources</a></p>
   </footer>`;
 }
 
@@ -202,7 +200,7 @@ function whileYouWait() {
         <button class="undo" data-act="undo-epi">Undo</button>` : `
         <p class="epi-q">Used an EpiPen?</p>
         <p>Tap right when you use it. It starts a timer and goes on the card.</p>
-        <button class="pill" data-act="epi">We used it</button>`}
+        <button class="black" data-act="epi">We used it</button>`}
     </div>
     <ul class="todo">
       <li><b>Tell ${prefs.number}</b> "Someone is having anaphylaxis. They may need epinephrine." Then give the address.</li>
@@ -234,8 +232,8 @@ function emergencyScreen(result) {
   return `
   ${topbar()}
   <main>
-    <h1 class="shout" tabindex="-1"><span>Call ${prefs.number}</span> <span>now.</span></h1>
-    <p class="lead">${why}</p>
+    <h1 class="shout" tabindex="-1">Call ${prefs.number} now.</h1>
+    <p class="lead"><span class="spot">${shape((first || result.signs[0]).id)}</span><span>${why}</span></p>
     <p class="epi">Have an EpiPen? Use it first, then call. <button class="how-link" data-act="how">How to use it</button></p>
     ${callButton(`Call ${prefs.number}`, 'huge')}
     <button class="show" data-act="show">Show them the card</button>
@@ -277,7 +275,7 @@ function cardScreen(result) {
        `Any new or worse sign: use an EpiPen if there is one and call ${prefs.number}.`];
   return `
   <main class="card ${state.flipped ? 'flipped' : ''}">
-    <p class="card-brand">${shape('mascot')}Believe Me</p>
+    <p class="brand">${shape('mascot')}Believe Me</p>
     <h1 tabindex="-1">${red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
     <ul class="now">${result.signs.map((s) => `<li>${shape(s.id)}<span>${s.card}</span></li>`).join('')}</ul>
     <dl>
@@ -291,14 +289,34 @@ function cardScreen(result) {
     <p class="source">From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross</p>
   </main>
   <div class="dock card-dock">
-    <button class="round big" data-act="back" aria-label="Back">${icon('back')}</button>
+    <button class="tool back" data-act="back" aria-label="Back">${icon('back')}</button>
     <button class="tool" data-act="flip">Flip to face them</button>
     ${callButton(`Call ${prefs.number}`)}
   </div>`;
 }
 
+// ---------- motion ----------
+
+const $ = (q) => app.querySelector(q);
+
+function arrive(screen) {
+  if (calm) return;
+  if (screen === 'emergency') {
+    wordsIn($('.shout'), { step: 45, from: 'translate3d(0, 0.7em, 0)' });
+  } else if (screen === 'watch') {
+    wordsIn($('main > h1'), { step: 35 });
+  } else if (screen === 'ask') {
+    app.querySelectorAll('h1 > span').forEach((line, i) => wordsIn(line, { delay: i * 90, step: 45 }));
+    // Every sign works from the first moment, even while its picture is still landing.
+    app.querySelectorAll('.list .art').forEach((art, i) => blurIn(art, 'translate3d(0, 3.5rem, 0)', { delay: i * 22, duration: 750, copies: 3 }));
+  } else {
+    blurIn($('.card'), 'translate3d(0, 32vh, 0)', { duration: 700, copies: 6, shutter: 9 });
+  }
+}
+
 // ---------- drawing ----------
 
+let shown = '';
 function render({ focus = false } = {}) {
   const result = assess(state.signs);
   if (result.level === 'none') state.view = 'ask';
@@ -318,27 +336,52 @@ function render({ focus = false } = {}) {
     html = askScreen();
   }
 
-  const changed = document.body.dataset.screen !== screen;
+  const changed = shown !== screen;
+  shown = screen;
   document.body.dataset.screen = screen;
   document.querySelector('meta[name="theme-color"]').content = COLORS[screen];
   app.innerHTML = html;
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
   if (focus && changed) app.querySelector('h1')?.focus({ preventScroll: true });
   save();
-  if (changed) document.dispatchEvent(new CustomEvent('screen', { detail: screen }));
+  if (changed) arrive(screen);
 }
 
-// The new color grows out of the exact spot that was tapped.
-function reveal(point, draw) {
-  if (!document.startViewTransition || calm || !point) return draw();
-  document.documentElement.style.setProperty('--x', `${point.x}px`);
-  document.documentElement.style.setProperty('--y', `${point.y}px`);
-  document.documentElement.dataset.reveal = '';
-  const t = document.startViewTransition(draw);
-  t.finished.finally(() => delete document.documentElement.dataset.reveal);
+// The tapped row turns into the next screen: a flat block of color that opens
+// from the exact spot you touched. The screen itself is drawn on a plain timer,
+// so it shows up even if the animation doesn't.
+let turning = 0;
+function reveal(from, draw) {
+  const next = assess(state.signs).level;
+  if (calm || !from) { draw(); return; }
+  const { left, top, width, height } = from.getBoundingClientRect();
+  const art = from.querySelector('.art');
+  const spot = art.getBoundingClientRect();
+  document.querySelectorAll('.slab, .rider').forEach((old) => old.remove());
+  const slab = document.createElement('div');
+  slab.className = 'slab';
+  slab.style.background = COLORS[next];
+  const rider = art.cloneNode(true);
+  rider.className = 'rider';
+  Object.assign(rider.style, { left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px`, height: `${spot.height}px` });
+  document.body.append(slab, rider);
+  slab.animate([
+    { transform: `translate3d(${left}px, ${top}px, 0) scale(${width / innerWidth}, ${height / innerHeight})` },
+    { transform: 'none' },
+  ], { duration: 300, easing: RAMP, fill: 'both' });
+  clearTimeout(turning);
+  turning = setTimeout(() => {
+    draw();
+    slab.remove();
+    rider.remove();
+    const land = app.querySelector('.spot');
+    if (!land) return;
+    const to = land.getBoundingClientRect();
+    blurIn(land, `translate3d(${spot.left - to.left}px, ${spot.top - to.top}px, 0) scale(${spot.width / to.width})`, { duration: 620, fade: false, copies: 6, shutter: 20 });
+  }, 300);
 }
 
-function tapSign(id, point) {
+function tapSign(id, from) {
   const before = assess(state.signs).level;
   state.signs = state.signs.includes(id) ? state.signs.filter((s) => s !== id) : [...state.signs, id];
   state.startedAt ??= Date.now();
@@ -351,7 +394,7 @@ function tapSign(id, point) {
     if (spokenFor !== 'emergency') say(`This could be a severe allergic reaction. Call ${spokenNumber()} now.`);
     spokenFor = 'emergency';
   }
-  if (after !== before && after !== 'none') reveal(point, () => render({ focus: true }));
+  if (after !== before && after !== 'none') reveal(from, () => { render({ focus: true }); });
   else render({ focus: true });
 }
 
@@ -396,8 +439,7 @@ app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-sign],[data-act],[data-set]');
   if (!el) return;
   if (el.dataset.sign) {
-    const b = el.getBoundingClientRect();
-    return tapSign(el.dataset.sign, { x: e.clientX || b.x + b.width / 2, y: e.clientY || b.y + b.height / 2 });
+    return tapSign(el.dataset.sign, el);
   }
   if (el.dataset.act) return actions[el.dataset.act]();
   const { set, value } = el.dataset;
@@ -447,8 +489,19 @@ if (prefs.practice) history.replaceState(null, '', location.pathname + location.
 restore();
 render();
 
-// Everything above works without this. The motion is a bonus, never a requirement.
-import('./play.js?v=1228184509').then((m) => m.start({ calm })).catch(() => {});
+// Eyes follow the mouse. Phones skip this.
+if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  let queued = false;
+  addEventListener('pointermove', (e) => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const move = `translate(${((e.clientX / innerWidth - 0.5) * 7).toFixed(1)}px, ${((e.clientY / innerHeight - 0.5) * 5).toFixed(1)}px)`;
+      app.querySelectorAll('.list .look').forEach((look) => { look.style.transform = move; });
+    });
+  }, { passive: true });
+}
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
