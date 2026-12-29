@@ -120,11 +120,11 @@ body:is([data-screen='watch'], [data-screen='card-watch'], [data-screen='pen']) 
 .resume i { width: 2.25rem; height: 2.25rem; }
 .resume b { font-weight: 590; font-size: 1.125rem; }
 .back { display: flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; margin-left: -0.5rem; padding: 0 0.75rem 0 0.25rem; font-weight: 510; }
-/* The opening. Red from the first frame, gone by itself if the code never runs. */
-.open { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; overflow: hidden; background: var(--red); pointer-events: none; animation: gone 0s 2.5s forwards; }
-.open svg { position: relative; width: min(34vw, 11rem); overflow: visible; will-change: transform, opacity; }
-.open i { position: absolute; border-radius: 50%; background: var(--red); will-change: transform; }
-@keyframes gone { to { visibility: hidden; } }
+/* No intro. The page eases in as one piece, fast, and the logo blinks once. */
+.first #app > *, .first #top > * { animation: here 0.26s ease-out backwards; }
+.first .brand .look { transform-box: fill-box; transform-origin: center; animation: blink 0.24s ease-in-out 0.65s; }
+@keyframes here { from { opacity: 0; } }
+@keyframes blink { 50% { transform: scaleY(0.08); } }
 
 @keyframes arrive { from { opacity: 0; transform: translate3d(0, 1.5rem, 0); } }
 

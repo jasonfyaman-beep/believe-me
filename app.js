@@ -1,12 +1,11 @@
-import { SIGNS, assess } from './rules.js?v=1229021542';
-import { shape } from './shapes.js?v=1229021542';
-import { understand, QUESTIONS } from './ask.js?v=1229021542';
-import { loadCard, setupForm } from './profile.js?v=1229021542';
-import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1229021542';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1229021542';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1229021542';
-import { LANGS } from './lang.js?v=1229021542';
-import { opening } from './opening.js?v=1229021542';
+import { SIGNS, assess } from './rules.js?v=1229022437';
+import { shape } from './shapes.js?v=1229022437';
+import { understand, QUESTIONS } from './ask.js?v=1229022437';
+import { loadCard, setupForm } from './profile.js?v=1229022437';
+import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1229022437';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1229022437';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1229022437';
+import { LANGS } from './lang.js?v=1229022437';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -480,7 +479,8 @@ function onBeat({ type, n, long }) {
 
 let opened = false;
 function arrive(screen) {
-  if (!opened) opening(screen === 'ask' ? document.querySelector('#top .call') : null, calm);
+  // No intro. The page is just there, ready to tap. The logo blinks once.
+  if (!opened) setTimeout(() => document.body.classList.remove('first'), 1500);
   opened = true;
   if (calm) return;
   if (screen === 'emergency') {
@@ -503,7 +503,7 @@ let turning = 0;
 function reveal(from, draw) {
   const next = assess(state.signs).level;
   if (calm || !from) { draw(); return; }
-  document.querySelectorAll('.open, .slab, .rider').forEach((old) => old.remove());
+  document.querySelectorAll('.slab, .rider').forEach((old) => old.remove());
   const { left, top, width, height } = from.getBoundingClientRect();
   const art = from.querySelector('.art');
   const spot = art?.getBoundingClientRect();
@@ -797,7 +797,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1229021542').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=1229022437').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
