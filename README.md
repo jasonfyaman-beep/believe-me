@@ -2,9 +2,9 @@
 
 **For when someone is having an allergic reaction and nobody believes you.**
 
-You tap what you see. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
+You tap what you see, or type it. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
-While you wait for help, it tells you what to say to 911, how to lay them down, and how to use an EpiPen. Tap when you use one and a timer starts, because a second dose may be needed about 5 minutes later. It can also fill in a text for someone who isn't there. Nothing is sent until you press send.
+While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and when to start CPR. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
 Try it safely: add `?practice` to the address. Calls are turned off in practice mode.
 
@@ -31,23 +31,29 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from scratch, and the emergency tool still works if it fails.
 
 - `rules.js`: the safety rules
+- `ask.js`: the "type it or ask a question" box. Not AI: it matches words to a fixed list of signs and written answers
 - `app.js`: the tool itself
+- `profile.js`: the allergy card saved on the phone
 - `shapes.js`: the symptom characters, drawn in code
-- `motion.js`: smooth movement with motion blur
-- `story.html`, `story.js`, `ribs.js`: the story page and its ribbed glass background
+- `motion.js`, `ribs.js`, `more.js`: movement, the ribbed glass background, and the lower half of the page
 
 ```
 python3 -m http.server 8000
 npm test
 ```
 
-`npm test` checks every possible combination of signs (2,048 of them).
+`npm test` checks every possible combination of signs (2,048 of them) and the typed box.
 
 ## Sources
 
 - [FARE: symptoms](https://www.foodallergy.org/symptoms)
 - [FARE: Emergency Care Plan (PDF)](https://www.vdh.virginia.gov/content/uploads/sites/58/ECP-FAAP-FARE-Food-Allergy-and-Anaphylaxis-Emergency-Care-Plan.pdf)
 - [American Red Cross: anaphylaxis](https://www.redcross.org/take-a-class/resources/articles/anaphylaxis-awareness-and-response)
+- [Mayo Clinic: anaphylaxis first aid](https://www.mayoclinic.org/first-aid/first-aid-anaphylaxis/basics/ART-20056608)
+- [Harvard Health: epinephrine](https://www.health.harvard.edu/blog/epinephrine-is-the-only-effective-treatment-for-anaphylaxis-2020070920523)
+- [AAAAI: epinephrine myths](https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/epinephrine)
+- [AAFP: anaphylaxis](https://www.aafp.org/pubs/afp/issues/2011/1115/p1111.html)
+- [UNC Pediatrics: EpiPen use](https://www.med.unc.edu/pediatrics/cccp/wp-content/uploads/sites/1156/2025/06/EpiPen_Administration.pdf)
 
 ## How AI was used
 

@@ -1,0 +1,68 @@
+// "Type what's happening, or ask a question."
+//
+// This is not AI. It looks for words on a fixed list and picks the matching sign
+// or the matching answer, so it can't make anything up. It also works with no
+// signal. Whatever it finds is shown to the person first, and they confirm it.
+
+const WORDS = [
+  ['breathing', /can'?t (?:really )?breath|cannot breath|(?:hard|trouble|difficult\w*|struggl\w+|problem\w*|unable)(?: \w+){0,3} (?:to )?breath|short(?:ness)? of breath|wheez|gasp|(?:not|stopped|isn'?t|won'?t) breath|breath\w* (?:is |feels |sounds )?(?:hard|weird|heavy|bad|fast|funny)|cough|chok/],
+  ['throat', /throat(?: \w+){0,3} (?:tight|clos|swell|swollen|hurt|chok)|(?:tight|clos\w+|swollen|swell\w+) (?:\w+ )?throat|hoarse|(?:can'?t|cannot|hard to|trouble) swallow|voice(?: \w+){0,2} (?:weird|funny|different|gone|hoarse)|lump in/],
+  ['swelling', /(?:lips?|tongue|mouth|face|eyes?)(?: \w+){0,3} (?:swell|swollen|puff|big|huge)|(?:swell\w*|swollen|puffy|big|huge)(?: \w+){0,3} (?:lips?|tongue|mouth|face|eyes?)|^\W*swell\w*\W*$|^\W*swollen\W*$/],
+  ['faint', /faint|dizz|light ?headed|pass(?:ed|ing)? out|collaps|unconscious|won'?t wake|not (?:waking|responding)|pale|(?:turn\w*|lips?|skin|looks?)(?: \w+){0,2} blue|weak pulse/],
+  ['hives-many', /(?:hives|rash|bumps|welts|spots|red)(?: \w+){0,4} (?:all over|everywhere|whole body|spreading)|(?:lots of|many|covered in|a ton of|body) (?:\w+ )?(?:hives|rash|bumps|welts)|(?:all over|everywhere)(?: \w+){0,3} (?:hives|rash|red)/],
+  ['vomiting', /vomit|throw\w* up|threw up|puk|diarrh?h?o?ea|diarr/],
+  ['doom', /confus|panic|freak\w* out|going to die|gonna die|something(?:'s| is)? (?:really |very )?wrong|out of it|scared something|anxious|not making sense/],
+  ['mouth-itch', /(?:lips?|mouth|tongue|throat|gums)(?: \w+){0,3} (?:itch|burn|ting|numb|scratch)|(?:itch\w*|burn\w*|tingl\w*|numb|scratchy)(?: \w+){0,2} (?:lips?|mouth|tongue|throat|gums)/],
+  ['hives-few', /hives|rash|bumps|welts|itchy(?! (?:lips?|mouth|tongue|throat|nose|gums))|itching/],
+  ['nausea', /nause|stomach|tummy|belly|cramp|queasy|feels? sick|feeling sick/],
+  ['nose', /runny nose|sneez|itchy nose|stuffy/],
+];
+
+const FOOD = [
+  ['Tree nuts', /tree ?nuts?|almond|cashew|walnut|pecan|pistachio|hazelnut|nutella/], ['Peanuts', /peanut|\bpb\b|pbj/], ['Shellfish', /shellfish|shrimp|crab|lobster|clam/],
+  ['Milk', /\bmilk|dairy|cheese|ice cream|yogurt/], ['Egg', /\beggs?\b/], ['Sesame', /sesame|tahini|hummus/], ['Fish', /\bfish|salmon|tuna/], ['Wheat', /wheat|bread|pasta/], ['Soy', /\bsoy|tofu/],
+];
+
+// "no hives", "without a rash": not a sign.
+const NOT = /\b(?:no|without|isn'?t any|not any)(?: any| a| more)? (?:hives|rash|swelling|cough\w*|vomiting|fever|bumps|dizziness)/g;
+
+export const QUESTIONS = [
+  { id: 'none', find: /(?:no|don'?t have|without|forgot|can'?t find|lost|don'?t got)(?: \w+){0,3} (?:epi|epinephrine|auto ?injector|pen\b)/,
+    q: "What if there's no EpiPen?", a: ['Call 911 right away and tell them there\'s no epinephrine, so the ambulance brings it.', 'At school or a restaurant? Ask if they keep a spare one.'], from: 'Harvard Health, FARE' },
+  { id: 'wrong', find: /wrong|not sure|unsure|maybe it'?s|overreact|false alarm|how do i know|is it (?:serious|bad|an? allerg)|don'?t believe/,
+    q: "What if I'm wrong?", a: ['Call anyway. When in doubt, FARE says to give epinephrine and call 911.', 'Waiting on a real reaction is more dangerous than an EpiPen they turn out not to need.', 'You don\'t need anyone\'s permission to call.'], from: 'FARE, Harvard Health' },
+  { id: 'benadryl', find: /benadryl|antihistamine|zyrtec|claritin|allegra|allergy (?:med|pill)|inhaler|medicine/,
+    q: 'Can I just give Benadryl?', a: ['Not for a serious reaction. Pills like Benadryl can take 30 to 60 minutes to start working.', 'An EpiPen works in minutes. Use it first, then call 911.'], from: 'AAAAI, Mayo Clinic' },
+  { id: 'better', find: /better|went away|going away|gone now|fine now|okay now|ok now|hospital|\ber\b|emergency room/,
+    q: 'They feel better. Do we still go to the ER?', a: ['Yes. A reaction can come back hours later, even with no more of the food.', 'They usually need to be watched at the hospital for several hours.'], from: 'Mayo Clinic, AAFP' },
+  { id: 'hives', find: /(?:no|without|don'?t have|any)(?: \w+){0,2} (?:hives|rash)/,
+    q: 'There are no hives. Can it still be a reaction?', a: ['Yes. Some serious reactions have no hives or rash at all.'], from: 'UNC Pediatrics' },
+  { id: 'fast', find: /how (?:fast|long|soon|quick)|when does/,
+    q: 'How fast does it happen?', a: ['Usually 5 to 30 minutes after eating. Sometimes it takes hours, so keep watching.'], from: 'AAFP' },
+  { id: 'drink', find: /drink|water|\bfood\b|\beat (?:something|anything)|make (?:them|her|him) (?:throw|vomit)/,
+    q: 'Can they drink water?', a: ['No. Don\'t give them anything to drink. If they\'re throwing up, turn them on their side so they don\'t choke.'], from: 'Mayo Clinic' },
+  { id: 'epi', find: /how (?:do|to|does)(?: \w+){0,4} (?:epi|inject|pen\b)|use (?:an? |the )?epi|where(?: \w+){0,3} inject/,
+    q: 'How do I use an EpiPen?', a: ['Take it out of the clear tube.', 'Make a fist around it, orange tip down. Pull the blue cap straight up.', 'Push it hard into the middle of the outer thigh until it clicks. Hold for 3 seconds.', 'Take it out. Rub the spot for 10 seconds, then call 911.', 'Different brand? Follow the pictures on its label.'], from: 'FARE' },
+  { id: 'say', find: /what (?:do|should) (?:i|we) (?:say|tell)|tell 911|say to 911/,
+    q: 'What do I say to 911?', a: ['"Someone is having anaphylaxis. They may need epinephrine." Then give the address.', 'Stay on the line. They\'ll tell you what to do.'], from: 'FARE' },
+  { id: 'cpr', find: /cpr|(?:not|stopped|isn'?t|won'?t) (?:breath|mov|wak|respond)|unconscious/,
+    q: 'What if they stop breathing or moving?', a: ['Call 911 and start CPR. Push down on the middle of the chest, about 100 times a minute, until help takes over.'], from: 'Mayo Clinic' },
+];
+
+const clean = (text) => text.toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+
+/** What did they type? Signs, a food, and at most two answers. */
+export function understand(text) {
+  const raw = clean(text);
+  if (!raw) return { signs: [], food: '', answers: [] };
+  const said = raw.replace(NOT, ' ');
+  let signs = WORDS.filter(([, words]) => words.test(said)).map(([id]) => id);
+  if (signs.includes('hives-many')) signs = signs.filter((id) => id !== 'hives-few');
+  if (signs.includes('vomiting')) signs = signs.filter((id) => id !== 'nausea');
+  const answers = QUESTIONS.filter((item) => item.find.test(raw)).slice(0, 2);
+  // "Can I give Benadryl for hives?" is a question, not a report.
+  const asking = /\?$|^(?:what|how|can|should|do|does|is|when|where|why|could)\b/.test(raw);
+  if (asking && answers.length) signs = [];
+  const food = FOOD.find(([, words]) => words.test(raw))?.[0] || '';
+  return { signs, food, answers };
+}

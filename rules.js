@@ -12,21 +12,21 @@
 
 export const SIGNS = [
   // Severe signs
-  { id: 'breathing', area: 'lungs', level: 'severe', label: 'Trouble breathing', sub: 'Wheezing, short of breath, coughing a lot', card: 'Trouble breathing', plan: 'Shortness of breath, wheezing, repetitive cough' },
-  { id: 'throat', area: 'throat', level: 'severe', label: 'Throat tight or hoarse', sub: 'Or hard to swallow', card: 'Throat tight or hard to swallow', plan: 'Tight or hoarse throat, trouble breathing or swallowing' },
-  { id: 'swelling', area: 'mouth', level: 'severe', label: 'Tongue or lips swelling', sub: 'Clearly bigger than normal', card: 'Tongue or lips swelling', plan: 'Significant swelling of the tongue or lips' },
-  { id: 'faint', area: 'heart', level: 'severe', label: 'Faint or dizzy', sub: 'Pale or blue skin, weak pulse', card: 'Faint, dizzy, pale, or blue', plan: 'Pale or bluish skin, faintness, weak pulse, dizziness' },
-  { id: 'hives-many', area: 'skin', level: 'severe', label: 'Hives all over', sub: 'Or red skin all over', card: 'Hives or redness all over', plan: 'Many hives over body, widespread redness' },
-  { id: 'vomiting', area: 'gut', level: 'severe', label: 'Keeps throwing up', sub: 'Or really bad diarrhea', card: 'Keeps throwing up or bad diarrhea', plan: 'Repetitive vomiting, severe diarrhea' },
-  { id: 'doom', area: 'other', level: 'severe', label: 'Confused or panicking', sub: 'Feels like something bad is coming', card: 'Confused or feels something is very wrong', plan: 'Feeling something bad is about to happen, anxiety, confusion' },
+  { id: 'breathing', noun: 'Trouble breathing', short: 'Breathing', area: 'lungs', level: 'severe', label: 'Trouble breathing', sub: 'Wheezing, short of breath, coughing a lot', card: 'Trouble breathing', plan: 'Shortness of breath, wheezing, repetitive cough' },
+  { id: 'throat', noun: 'A tight throat', short: 'Throat', area: 'throat', level: 'severe', label: 'Throat tight or hoarse', sub: 'Or hard to swallow', card: 'Throat tight or hard to swallow', plan: 'Tight or hoarse throat, trouble breathing or swallowing' },
+  { id: 'swelling', noun: 'A swelling tongue or lips', short: 'Swelling', area: 'mouth', level: 'severe', label: 'Tongue or lips swelling', sub: 'Clearly bigger than normal', card: 'Tongue or lips swelling', plan: 'Significant swelling of the tongue or lips' },
+  { id: 'faint', noun: 'Fainting or dizziness', short: 'Dizzy', area: 'heart', level: 'severe', label: 'Faint or dizzy', sub: 'Pale or blue skin, weak pulse', card: 'Faint, dizzy, pale, or blue', plan: 'Pale or bluish skin, faintness, weak pulse, dizziness' },
+  { id: 'hives-many', noun: 'Hives all over', short: 'Hives', area: 'skin', level: 'severe', label: 'Hives all over', sub: 'Or red skin all over', card: 'Hives or redness all over', plan: 'Many hives over body, widespread redness' },
+  { id: 'vomiting', noun: 'Throwing up again and again', short: 'Vomiting', area: 'gut', level: 'severe', label: 'Keeps throwing up', sub: 'Or really bad diarrhea', card: 'Keeps throwing up or bad diarrhea', plan: 'Repetitive vomiting, severe diarrhea' },
+  { id: 'doom', noun: 'Sudden confusion or panic', short: 'Confused', area: 'other', level: 'severe', label: 'Confused or panicking', sub: 'Feels like something bad is coming', card: 'Confused or feels something is very wrong', plan: 'Feeling something bad is about to happen, anxiety, confusion' },
 
   // Mild signs
   // The plan says "itchy mouth". We also count burning or tingling here,
   // because that is how people describe it. It is our wording, not the plan's.
-  { id: 'mouth-itch', area: 'mouth', level: 'mild', label: 'Itchy mouth', sub: 'Lips or mouth itch or burn', card: 'Lips or mouth itching or burning', plan: 'Itchy mouth' },
-  { id: 'hives-few', area: 'skin', level: 'mild', label: 'A few hives', sub: 'Or a little itchy skin', card: 'A few hives or itchy skin', plan: 'A few hives, mild itch' },
-  { id: 'nausea', area: 'gut', level: 'mild', label: 'Upset stomach', sub: 'Feels a bit sick', card: 'Stomach feels off', plan: 'Mild nausea or discomfort' },
-  { id: 'nose', area: 'nose', level: 'mild', label: 'Runny nose', sub: 'Or sneezing', card: 'Runny nose or sneezing', plan: 'Itchy or runny nose, sneezing' },
+  { id: 'mouth-itch', short: 'Itchy mouth', area: 'mouth', level: 'mild', label: 'Itchy mouth', sub: 'Lips or mouth itch or burn', card: 'Lips or mouth itching or burning', plan: 'Itchy mouth' },
+  { id: 'hives-few', short: 'Few hives', area: 'skin', level: 'mild', label: 'A few hives', sub: 'Or a little itchy skin', card: 'A few hives or itchy skin', plan: 'A few hives, mild itch' },
+  { id: 'nausea', short: 'Stomach', area: 'gut', level: 'mild', label: 'Upset stomach', sub: 'Feels a bit sick', card: 'Stomach feels off', plan: 'Mild nausea or discomfort' },
+  { id: 'nose', short: 'Runny nose', area: 'nose', level: 'mild', label: 'Runny nose', sub: 'Or sneezing', card: 'Runny nose or sneezing', plan: 'Itchy or runny nose, sneezing' },
 ];
 
 const byId = new Map(SIGNS.map((s) => [s.id, s]));

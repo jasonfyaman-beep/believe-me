@@ -11,15 +11,86 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="modulepreload" href="rules.js?v=1228191006">
-  <link rel="modulepreload" href="shapes.js?v=1228191006">
-  <link rel="stylesheet" href="styles.css?v=1228191006">
+  <link rel="modulepreload" href="rules.js?v=1228193213">
+  <link rel="modulepreload" href="shapes.js?v=1228193213">
+  <link rel="modulepreload" href="ask.js?v=1228193213">
+  <link rel="modulepreload" href="profile.js?v=1228193213">
+  <link rel="modulepreload" href="motion.js?v=1228193213">
+  <link rel="stylesheet" href="styles.css?v=1228193213">
 </head>
 <body data-screen="ask">
+  <header id="top"></header>
   <div id="app"></div>
+  <p id="status" class="unseen" role="status"></p>
+
   <noscript>
     <p class="noscript">Trouble breathing, a tight throat, swelling, or fainting after eating? Use an EpiPen if you have one and call 911 now.</p>
   </noscript>
-  <script type="module" src="app.js?v=1228191006"></script>
+
+  <div class="more">
+    <section class="ready" id="ready">
+      <div class="ribs" data-ribs aria-hidden="true"></div>
+      <div class="ready-words">
+        <h2 class="big" data-words>Get ready before it happens</h2>
+        <form class="mine" data-mine autocomplete="off">
+          <p class="fill">This card is for <input class="write" name="name" maxlength="24" aria-label="Their name" placeholder="name"></p>
+          <p class="fill">Age <input class="write short" name="age" inputmode="numeric" maxlength="3" aria-label="Their age" placeholder="?"></p>
+          <p class="fill">Allergic to <input class="write" name="allergies" maxlength="60" aria-label="What they are allergic to" placeholder="peanuts, milk"></p>
+          <p class="fill">The EpiPen is <input class="write" name="pen" maxlength="60" aria-label="Where the EpiPen is" placeholder="in the blue backpack"></p>
+          <p class="fill">Text <input class="write" name="contact" maxlength="24" aria-label="Who to text" placeholder="Mom"></p>
+          <p class="fill">at <input class="write" name="phone" type="tel" maxlength="20" aria-label="Their phone number" placeholder="phone number"></p>
+          <button class="solid" type="submit">Save it on this phone</button>
+          <p class="soft" data-mine-note role="status">It fills itself in during an emergency. It never leaves your phone unless you text it.</p>
+        </form>
+        <div class="ready-two">
+          <div><h3>Practice once</h3><p>Calls are turned off, so you can try the whole thing.</p><button class="link" data-act="practice">Start practice</button></div>
+          <div><h3>Put it on your home screen</h3><p data-install>iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Add to Home screen. It works with no signal.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2 class="big" data-words>How it decides</h2>
+      <p class="intro">No AI guessing. The rules are fixed, and they follow the emergency plan from FARE, a food allergy nonprofit.</p>
+      <ul class="decide">
+        <li><span class="pics"><span data-shape="throat"></span></span><p>One serious sign</p><p class="then red">Call 911</p></li>
+        <li><span class="pics"><span data-shape="nausea"></span><span data-shape="hives-few"></span></span><p>Two smaller signs in different parts of the body</p><p class="then red">Call 911</p></li>
+        <li><span class="pics"><span data-shape="nose"></span></span><p>One smaller sign</p><p class="then">Keep watching, tell an adult</p></li>
+      </ul>
+      <p class="intro">It never says "you're fine." Reactions can change fast.</p>
+    </section>
+
+    <section class="part asked">
+      <h2 class="big" data-words>Questions people ask in the moment</h2>
+      <div data-questions></div>
+    </section>
+
+    <footer class="part foot">
+      <div>
+        <h2>What it can't do</h2>
+        <p>It can't diagnose anyone, and it can't tell you someone is safe. It doesn't replace 911, an EpiPen, or a plan from a doctor. No doctor has reviewed it yet. It's only for reactions to food.</p>
+      </div>
+      <div>
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://www.vdh.virginia.gov/content/uploads/sites/58/ECP-FAAP-FARE-Food-Allergy-and-Anaphylaxis-Emergency-Care-Plan.pdf">FARE emergency care plan</a></li>
+          <li><a href="https://www.foodallergy.org/symptoms">FARE symptoms</a></li>
+          <li><a href="https://www.redcross.org/take-a-class/resources/articles/anaphylaxis-awareness-and-response">American Red Cross</a></li>
+          <li><a href="https://www.mayoclinic.org/first-aid/first-aid-anaphylaxis/basics/ART-20056608">Mayo Clinic first aid</a></li>
+          <li><a href="https://www.health.harvard.edu/blog/epinephrine-is-the-only-effective-treatment-for-anaphylaxis-2020070920523">Harvard Health</a></li>
+          <li><a href="https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/epinephrine">AAAAI on epinephrine</a></li>
+          <li><a href="https://www.aafp.org/pubs/afp/issues/2011/1115/p1111.html">AAFP on anaphylaxis</a></li>
+          <li><a href="https://www.med.unc.edu/pediatrics/cccp/wp-content/uploads/sites/1156/2025/06/EpiPen_Administration.pdf">UNC Pediatrics</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>About</h2>
+        <p>Made by Vivan, a high school student, for HackTheCure 2026. Claude, an AI from Anthropic, wrote the code. <a href="https://github.com/jasonfyaman-beep/believe-me">See the code</a></p>
+        <p>What you tap goes away when you close the tab. No accounts, no tracking. One wording choice is ours: FARE says "itchy mouth," and we count burning lips there too.</p>
+        <p><label>Emergency number <select id="number"></select></label></p>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="app.js?v=1228193213"></script>
 </body>
 </html>

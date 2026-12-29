@@ -43,3 +43,10 @@ test('all possible combinations follow the rules, and more signs never lower the
     }
   }
 });
+
+test('every sign has the words the screens need', () => {
+  for (const s of SIGNS) {
+    assert.ok(s.label && s.short && s.sub && s.card, s.id);
+    if (s.level === 'severe') assert.ok(s.noun, s.id);
+  }
+});

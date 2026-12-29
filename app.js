@@ -1,21 +1,24 @@
-import { SIGNS, assess } from './rules.js?v=1228191006';
-import { shape } from './shapes.js?v=1228191006';
-import { blurIn, wordsIn, RAMP, calm } from './motion.js?v=1228191006';
+import { SIGNS, assess } from './rules.js?v=1228193213';
+import { shape } from './shapes.js?v=1228193213';
+import { understand, QUESTIONS } from './ask.js?v=1228193213';
+import { loadCard, setupForm } from './profile.js?v=1228193213';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1228193213';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
-const STARTS = [[0, 'Just now'], [5, '5 min ago'], [10, '10 min ago'], [20, '20+ min ago']];
+const STARTS = [[0, 'just now'], [2, '2 minutes ago'], [5, '5 minutes ago'], [10, '10 minutes ago'], [20, 'over 20 minutes ago'], [60, 'over an hour ago']];
 const NUMBERS = ['911', '112', '999'];
-const STORE = 'believe-me-v1';
+const STORE = 'believe-me-v2';
 const COLORS = { ask: '#FDFDFD', emergency: '#C8102E', watch: '#FFD23F', 'card-red': '#C8102E', 'card-watch': '#FFD23F' };
 
 const app = document.getElementById('app');
-const root = document.documentElement;
+const topEl = document.getElementById('top');
 const params = new URLSearchParams(location.search);
+const $ = (q) => app.querySelector(q);
 
 const fresh = () => ({
-  signs: [], food: '', who: '', age: '', startedAt: null, startPick: 0,
-  view: 'ask', flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
+  signs: [], food: '', otherFood: false, who: '', age: '', startedAt: null, startPick: 0,
+  view: 'main', flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
 });
 
 let state = fresh();
@@ -23,6 +26,8 @@ let state = fresh();
 let prefs = { practice: params.has('practice'), muted: false, number: '911' };
 let spokenFor = '';
 let wakeLock = null;
+let shown = '';
+let heard = null; // what the "type what's happening" box found
 
 // ---------- small helpers ----------
 
@@ -42,16 +47,12 @@ function restore() {
   } catch { /* nothing saved */ }
 }
 
-function minutesAgo() {
-  if (!state.startedAt) return 0;
-  return Math.max(0, Math.floor((Date.now() - state.startedAt) / 60000));
-}
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function startedText() {
-  const m = minutesAgo();
-  if (state.startPick === 20) return `More than ${m} minutes ago`;
-  if (m < 1) return 'Just now';
-  return `${m} minute${m === 1 ? '' : 's'} ago`;
+  const m = state.startedAt ? Math.max(0, Math.floor((Date.now() - state.startedAt) / 60000)) : 0;
+  if (state.startPick >= 20) return m >= 60 ? 'Over an hour ago' : `Over ${m} minutes ago`;
+  return m < 1 ? 'Just now' : `${plural(m, 'minute')} ago`;
 }
 
 const epiSeconds = () => Math.max(0, Math.floor((Date.now() - state.epiAt) / 1000));
@@ -59,7 +60,7 @@ const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 function epiText() {
   const m = Math.floor(epiSeconds() / 60);
-  return m < 1 ? 'Used just now' : `Used ${m} minute${m === 1 ? '' : 's'} ago`;
+  return m < 1 ? 'Used just now' : `Used ${plural(m, 'minute')} ago`;
 }
 
 // FARE and the Red Cross: a second dose can be given about 5 minutes after the first.
@@ -67,19 +68,27 @@ const epiAdvice = () => (epiSeconds() < 300
   ? 'Stay with them. If they aren\'t better at 5:00, they may need a second one.'
   : 'It\'s been 5 minutes. Not better, or worse again? Use a second EpiPen if you have one.');
 
+const listOf = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+const lower = (s) => s[0].toLowerCase() + s.slice(1);
+
+/** The saved card, but only if it belongs to the person having the reaction. */
+const savedFor = () => { const card = loadCard(); return card?.name && state.who === card.name ? card : null; };
+
 // Plain facts, ready to text to a parent, a nurse, or whoever isn't in the room.
 function textMessage() {
   const result = assess(state.signs);
-  const lines = [
+  const card = savedFor();
+  const age = state.age || card?.age;
+  return [
     result.level === 'emergency' ? 'This could be a severe allergic reaction.' : 'This may be an allergic reaction.',
-    state.who && `Who: ${state.who}${state.age ? `, age ${state.age}` : ''}`,
-    `Signs: ${result.signs.map((s) => s.card.toLowerCase()).join('; ')}`,
+    state.who && `Who: ${state.who}${age ? `, age ${age}` : ''}`,
+    `Signs: ${result.signs.map((s) => lower(s.card)).join('; ')}`,
     state.food && `Ate: ${state.food}`,
+    card?.allergies && `Allergic to: ${card.allergies}`,
     `Started: ${startedText().toLowerCase()}`,
     state.epiAt && `EpiPen: ${epiText().toLowerCase()}`,
     result.level === 'emergency' && `This needs ${prefs.number} now, even if it looks better.`,
-  ];
-  return lines.filter(Boolean).join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 const spokenNumber = () => prefs.number.split('').join(' ');
@@ -99,171 +108,206 @@ async function keepAwake() {
 
 // ---------- pieces ----------
 
-const callButton = (label, cls = '') => prefs.practice
+const callButton = (label, cls = '') => (prefs.practice
   ? `<button class="call ${cls}" data-act="practice-call">${label}</button>`
-  : `<a class="call ${cls}" href="tel:${prefs.number}" data-act="call">${label}</a>`;
+  : `<a class="call ${cls}" href="tel:${prefs.number}" data-act="call">${label}</a>`);
 
 const ICON = {
-  sound: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
-  muted: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
+  sound: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
+  muted: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
   back: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
-  text: '<path d="M5 5.500h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 3.500v-3.500H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/>',
+  text: '<path d="M3 5h18v13h-9l-4.500 3.500V18H3z"/>',
   flip: '<path d="M7 4v15M7 19l-3-3M7 19l3-3M17 20V5M17 5l-3 3M17 5l3 3"/>',
 };
 const icon = (name) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
 
-function topbar({ story = false } = {}) {
+// Small flat pictures for the steps.
+const PIC = {
+  epi: '<g transform="rotate(32 50 50)"><path d="M50 4v14" stroke="#2F6BFF" stroke-width="17"/><path d="M50 18v52" stroke="#0B0B0C" stroke-width="25"/><path d="M50 30v24" stroke="#fff" stroke-width="12"/><path d="M50 70v16" stroke="#FF8A2B" stroke-width="19"/></g>',
+  flat: '<circle cx="15" cy="62" r="11" fill="#0B0B0C" stroke="none"/><path d="M31 65h31L88 33" stroke="#13A594" stroke-width="17"/><path d="M2 84h96" stroke="#CFCFCC" stroke-width="7"/>',
+  talk: '<path d="M10 14h80v52H46L28 84V66H10z" fill="#C8102E" stroke="none"/><path d="M27 33h46M27 48h30" stroke="#fff" stroke-width="6.500"/>',
+  drink: '<path d="M27 26h46l-6 60H33z" fill="#2F9DDE" stroke="none"/><path d="M50 26L60 6h14" stroke="#0B0B0C" stroke-width="6"/><path d="M12 92L88 14" stroke="#C8102E" stroke-width="10"/>',
+  heart: '<circle cx="15" cy="62" r="11" fill="#0B0B0C" stroke="none"/><path d="M31 65h67" stroke="#13A594" stroke-width="17"/><path d="M52 4v32M36 24l16 16 16-16" stroke="#C8102E" stroke-width="11"/><path d="M2 84h96" stroke="#CFCFCC" stroke-width="7"/>',
+  er: '<path d="M12 34h50v40H12z" fill="#C8102E" stroke="none"/><path d="M62 46h16l12 14v14H62z" fill="#0B0B0C" stroke="none"/><path d="M37 42v24M25 54h24" stroke="#fff" stroke-width="7"/><circle cx="29" cy="78" r="9" fill="#0B0B0C" stroke="#fff" stroke-width="4"/><circle cx="74" cy="78" r="9" fill="#0B0B0C" stroke="#fff" stroke-width="4"/>',
+};
+const pic = (name) => `<svg class="pic" viewBox="0 0 100 100" fill="none" aria-hidden="true" focusable="false">${PIC[name]}</svg>`;
+
+function header(screen) {
+  const inCard = screen.startsWith('card');
+  const sound = `<button class="nav" data-act="mute" aria-label="${prefs.muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}">${icon(prefs.muted ? 'muted' : 'sound')}</button>`;
   return `
-  <header class="top">
-    <span class="brand">${shape('mascot')}Believe Me</span>
-    <span class="top-actions">
-      ${story && !prefs.practice ? '<a class="nav" href="story.html">Story</a>' : ''}
-      <button class="nav" data-act="practice">${prefs.practice ? 'Stop practice' : 'Practice'}</button>
-      <button class="nav" data-act="mute" aria-label="${prefs.muted ? 'Sound is off. Turn it on' : 'Sound is on. Turn it off'}">${icon(prefs.muted ? 'muted' : 'sound')}</button>
+  <div class="bar">
+    <span class="brand ${prefs.practice ? 'tight' : ''}">${shape('mascot')}<span>Believe Me</span></span>
+    <span class="bar-end">
+      ${prefs.practice ? '<button class="nav" data-act="practice">Stop practice</button>' : screen === 'ask' ? '<button class="nav" data-act="practice">Practice</button>' : ''}
+      ${screen === 'ask' || inCard ? '' : sound}
+      ${callButton(`Call ${prefs.number}`, 'mini')}
     </span>
-  </header>
+  </div>
   ${prefs.practice ? '<p class="practice" role="status">Practice mode. Calls are off.</p>' : ''}`;
 }
 
 const pressed = (s) => `aria-pressed="${state.signs.includes(s.id)}"`;
 
 const tile = (s) => `
-  <button class="tile" data-sign="${s.id}" ${pressed(s)}>
-    <span class="art">${shape(s.id)}</span><span class="name">${s.label}</span>
-  </button>`;
+  <button class="tile" data-sign="${s.id}" ${pressed(s)}><span class="art">${shape(s.id)}</span><span>${s.label}</span></button>`;
 
 const row = (s) => `
-  <button class="row" data-sign="${s.id}" ${pressed(s)}>
-    <span class="art">${shape(s.id)}</span><span class="words"><span class="name">${s.label}</span><span class="sub">${s.sub}</span></span>
-  </button>`;
+  <button class="row" data-sign="${s.id}" ${pressed(s)}><span class="art">${shape(s.id)}</span><span class="row-words"><span>${s.label}</span><span class="sub">${s.sub}</span></span></button>`;
 
-function signList(list) {
-  const severe = list.filter((s) => s.level === 'severe');
-  const mild = list.filter((s) => s.level === 'mild');
+// "Is it more than one thing?" Always right under the main buttons, so nobody has to go looking.
+function alsoGrid(first) {
   return `
-  ${severe.length ? `<div class="tiles">${severe.slice(0, 3).map(tile).join('')}</div>` : ''}
-  ${severe.length > 3 ? `<div class="rows">${severe.slice(3).map(row).join('')}</div>` : ''}
-  ${mild.length ? `<h2 class="smaller">Smaller signs</h2><div class="rows small">${mild.map(row).join('')}</div>` : ''}`;
+  <section class="also" aria-label="Other signs">
+    <h2>${state.signs.length > 1 ? 'Anything else?' : 'Seeing anything else? Tap it too.'}</h2>
+    <div class="also-grid">${SIGNS.filter((s) => s.id !== first).map((s) => `
+      <button data-sign="${s.id}" ${pressed(s)} aria-label="${s.label}"><span class="art">${shape(s.id)}</span><span>${s.short}</span></button>`).join('')}
+    </div>
+  </section>`;
 }
 
-const chips = (name, options, current) => `<div class="chips">${options.map(([value, label]) => `
-  <button class="chip" data-set="${name}" data-value="${esc(value)}" aria-pressed="${String(current) === String(value)}">${esc(label)}</button>`).join('')}</div>`;
+/** A blank in a sentence: plain text on top, the phone's own picker underneath. */
+function blank(key, label, options, current, empty) {
+  const now = options.find(([v]) => String(v) === String(current));
+  return `<span class="blank ${now && now[0] !== '' ? 'filled' : ''}"><span aria-hidden="true">${esc(now && now[0] !== '' ? now[1] : empty)}</span><select data-input="${key}" aria-label="${label}">${options.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(current) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></span>`;
+}
 
-const asks = (text) => `<h3 class="asks">${text}</h3>`;
-
-function details() {
-  const foodIsCustom = state.food && !FOODS.includes(state.food);
+function facts() {
+  const card = loadCard();
+  const people = [['', 'Not saying'], ...(card?.name ? [[card.name, card.name]] : []), ...PEOPLE.map((p) => [p, p])];
+  const typed = state.otherFood || (state.food && !FOODS.includes(state.food));
   return `
-  <section class="details" aria-label="Details for the card">
-    <h2>Fill in the card</h2>
-    <p class="hint">Skip anything you're not sure about.</p>
-    ${asks('What did they eat?')}
-    ${chips('food', FOODS.map((f) => [f, f]), state.food)}
-    <input class="field" data-input="food" maxlength="40" placeholder="Something else" aria-label="Something else they ate" value="${foodIsCustom ? esc(state.food) : ''}">
-    ${asks('Who is it?')}
-    ${chips('who', PEOPLE.map((p) => [p, p]), state.who)}
-    <label class="age">Age <input class="field" data-input="age" inputmode="numeric" maxlength="3" value="${esc(state.age)}"></label>
-    ${asks('When did it start?')}
-    ${chips('startPick', STARTS, state.startPick)}
-    ${asks('What else do you see?')}
-    ${signList(SIGNS)}
-    <button class="restart" data-act="restart">Start over</button>
+  <section class="facts" aria-label="Facts for the card">
+    <h2>Fill in the facts</h2>
+    <p class="soft">Skip anything you don't know. It all goes on the card.</p>
+    <p class="fill">It's ${blank('who', 'Who is it?', people, state.who, 'who?')}</p>
+    <p class="fill">Age <input class="write short" data-input="age" inputmode="numeric" maxlength="3" aria-label="Their age" placeholder="?" value="${esc(state.age || savedFor()?.age || '')}"></p>
+    <p class="fill">They ate ${blank('food', 'What did they eat?', [['', 'Not sure'], ...FOODS.map((f) => [f, lower(f)]), ['other', 'something else']], typed ? 'other' : state.food, 'what?')}</p>
+    ${typed ? `<p class="fill"><input class="write" data-input="food-text" maxlength="40" aria-label="What they ate" placeholder="type the food" value="${esc(FOODS.includes(state.food) ? '' : state.food)}"></p>` : ''}
+    <p class="fill">It started ${blank('startPick', 'When did it start?', STARTS, state.startPick, 'just now')}</p>
+    <div class="acts">
+      <button class="solid" data-act="show">Show them the card</button>
+      <button class="link" data-act="text">${icon('text')}Text it to ${esc(card?.contact || 'someone')}</button>
+    </div>
   </section>`;
+}
+
+// ---------- typing instead of tapping ----------
+
+const answerHTML = (item) => `<div class="answer"><h3>${item.q}</h3>${item.a.map((line) => `<p>${line}</p>`).join('')}<p class="soft">From ${item.from}</p></div>`;
+
+function heardHTML() {
+  if (!heard) return '';
+  const signs = SIGNS.filter((s) => heard.signs.includes(s.id));
+  if (!signs.length && !heard.answers.length) {
+    return `<div class="answer"><h3>I didn't catch that.</h3><p>Tap the signs above instead. If you're scared or unsure, call ${prefs.number}.</p></div>`;
+  }
+  return `
+  ${signs.length ? `
+    <p class="soft">Sounds like this. Tap one to take it off.</p>
+    <div class="heard-signs">${signs.map((s) => `<button data-unhear="${s.id}" aria-label="Take off ${s.label}"><span class="art">${shape(s.id)}</span>${s.label}</button>`).join('')}</div>
+    <button class="solid" data-act="use-heard">Yes, what do I do?</button>` : ''}
+  ${heard.answers.map(answerHTML).join('')}`;
 }
 
 // ---------- screens ----------
 
 function askScreen() {
+  const severe = SIGNS.filter((s) => s.level === 'severe');
+  const mild = SIGNS.filter((s) => s.level === 'mild');
   return `
-  ${topbar({ story: true })}
   <main class="ask">
-    <h1><span>Allergic reaction?</span> <span>Tap what you see.</span></h1>
-    <div class="list">${signList(SIGNS)}</div>
-  </main>
-  <div class="dock">${callButton(`Call ${prefs.number}`)}</div>
-  <footer class="foot">
-    <p>This can't diagnose anyone. If you're scared or unsure, call.</p>
-    <label>Emergency number <select data-input="number">${NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-    <p><a href="story.html">Why I made this, how it works, and sources</a></p>
-  </footer>`;
-}
-
-// What to do in the minutes before help gets there.
-function whileYouWait() {
-  return `
-  <section class="wait" aria-label="Until help comes">
-    <h2>Until help comes</h2>
-    <div class="epi-box ${state.epiAt ? 'on' : ''}">
-      ${state.epiAt ? `
-        <p class="epi-clock"><span data-live="clock">${clock(epiSeconds())}</span><span>since the EpiPen</span></p>
-        <p data-live="advice">${epiAdvice()}</p>
-        <button class="undo" data-act="undo-epi">Undo</button>` : `
-        <p class="epi-q">Used an EpiPen?</p>
-        <p>Tap right when you use it. It starts a timer and goes on the card.</p>
-        <button class="black" data-act="epi">We used it</button>`}
+    <h1>Allergic reaction?<br>Tap what you see.</h1>
+    <div class="signs">
+      <div class="tiles">${severe.slice(0, 3).map(tile).join('')}</div>
+      <div class="rows">${severe.slice(3).map(row).join('')}</div>
+      <h2 class="soft">Smaller signs</h2>
+      <div class="rows small">${mild.map(row).join('')}</div>
     </div>
-    <ul class="todo">
-      <li><b>Tell ${prefs.number}</b> "Someone is having anaphylaxis. They may need epinephrine." Then give the address.</li>
-      <li><b>Lay them flat</b> with their legs up. Keep them warm.</li>
-      <li><b>Hard to breathe?</b> Let them sit up.</li>
-      <li><b>Throwing up?</b> Turn them on their side.</li>
-      <li><b>Don't wait on Benadryl or an inhaler.</b> They don't stop a severe reaction.</li>
-    </ul>
-    <details class="how">
-      <summary>How to use an EpiPen</summary>
-      <ol>
-        <li>Take it out of the clear tube.</li>
-        <li>Make a fist around it, orange tip down. Pull the blue cap straight up.</li>
-        <li>Push it hard into the middle of the outer thigh until it clicks. Hold for 3 seconds.</li>
-        <li>Take it out. Rub the spot for 10 seconds.</li>
-      </ol>
-      <p>Different brand? Follow the pictures on its label.</p>
-    </details>
-  </section>`;
-}
-
-function emergencyScreen(result) {
-  const first = result.signs.find((s) => s.level === 'severe');
-  const why = first
-    ? `${first.card} after eating can be a severe allergic reaction.`
-    : 'Signs in two parts of the body can be a severe allergic reaction.';
-  const timing = prefs.practice && state.redAt
-    ? `<p class="timing">Red screen in ${((state.redAt - state.openedAt) / 1000).toFixed(1)} seconds</p>` : '';
-  return `
-  ${topbar()}
-  <main>
-    <h1 class="shout" tabindex="-1">Call ${prefs.number} now.</h1>
-    <p class="lead"><span class="spot">${shape((first || result.signs[0]).id)}</span><span>${why}</span></p>
-    <p class="epi">Have an EpiPen? Use it first, then call. <button class="how-link" data-act="how">How to use it</button></p>
-    ${callButton(`Call ${prefs.number}`, 'huge')}
-    <button class="show" data-act="show">Show them the card</button>
-    <p class="permission">You don't need anyone's permission to call.</p>
-    ${timing}
-    <button class="send" data-act="text">${icon('text')}Text this to someone</button>
-    <div class="below">${whileYouWait()}${details()}</div>
+    <form class="say" data-say>
+      <label for="say">Or type it, or ask a question</label>
+      <div class="say-line"><input id="say" class="write" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" maxlength="160" placeholder="She can't breathe and her lips burn"><button class="go">Go</button></div>
+      <div class="heard" aria-live="polite">${heardHTML()}</div>
+      <p class="tries">${['none', 'wrong', 'benadryl'].map((id) => `<button type="button" data-ask="${id}">${QUESTIONS.find((q) => q.id === id).q}</button>`).join('')}</p>
+    </form>
   </main>`;
 }
 
-function watchScreen() {
+function whyText(signs) {
+  const severe = signs.filter((s) => s.level === 'severe');
+  if (!severe.length) return 'Signs in two parts of the body can mean a severe allergic reaction.';
+  const names = severe.slice(0, 3).map((s, i) => (i ? lower(s.noun) : s.noun));
+  return `${listOf(names)} after eating can mean a severe allergic reaction.`;
+}
+
+const step = (picture, title, body) => `<li>${pic(picture)}<div><h3>${title}</h3>${body}</div></li>`;
+
+function emergencyScreen(result) {
+  const card = loadCard();
+  const timing = prefs.practice && state.redAt ? `<p class="soft">Red screen in ${((state.redAt - state.openedAt) / 1000).toFixed(1)} seconds</p>` : '';
+  const pen = QUESTIONS.find((q) => q.id === 'epi');
   return `
-  ${topbar()}
-  <main>
-    <h1 tabindex="-1">Stay with them and keep watching.</h1>
-    <p class="lead">One small sign can turn serious fast. Tell an adult now, even if they brush it off.</p>
-    <button class="show" data-act="show">Show them the card</button>
-    <section class="more">
-      <h2>Tap the second anything new starts</h2>
-      ${signList(SIGNS.filter((s) => !state.signs.includes(s.id)))}
-    </section>
-    <button class="send" data-act="text">${icon('text')}Text this to someone</button>
-    ${details()}
-  </main>
-  <div class="dock">${callButton(`Not sure? Call ${prefs.number}`)}</div>`;
+  <main class="alarm">
+    <div class="alarm-top">
+      <h1 class="shout" tabindex="-1">Call ${prefs.number} now.</h1>
+      <div class="seen">${result.signs.map((s, i) => `<span class="${i === 0 ? 'spot' : ''}" data-seen="${s.id}">${shape(s.id)}</span>`).join('')}</div>
+      <p class="lead"><span data-why>${whyText(result.signs)}</span> If you have an EpiPen, use it first.</p>
+      <div class="big-two">
+        ${callButton(`Call ${prefs.number}`, 'huge')}
+        <button class="show" data-act="show">Show them the card</button>
+      </div>
+      ${alsoGrid(result.signs[0].id)}
+      ${timing}
+    </div>
+    <div class="alarm-rest">
+      <section class="wait">
+        <h2>While you wait for help</h2>
+        <ol class="steps">
+          ${step('epi', 'Use an EpiPen if you have one', `
+            ${card?.pen ? `<p><b>${esc(card.name || 'Saved')}:</b> ${esc(card.pen)}</p>` : ''}
+            ${state.epiAt ? `
+              <p class="epi-clock"><span data-live="clock">${clock(epiSeconds())}</span> since you used it</p>
+              <p data-live="advice">${epiAdvice()}</p>
+              <button class="link" data-act="undo-epi">Undo</button>` : `
+              <p>Middle of the outer thigh. Tap when it's in, and a timer starts.</p>
+              <button class="solid small" data-act="epi">I used it</button>`}
+            <details class="how"><summary>Show me how</summary><ol>${pen.a.slice(0, 4).map((line) => `<li>${line}</li>`).join('')}</ol><p class="soft">${pen.a[4]}</p></details>`)}
+          ${step('talk', `Tell ${prefs.number}`, '<p>"Someone is having anaphylaxis. They may need epinephrine." Then give the address.</p>')}
+          ${step('flat', 'Lay them flat, legs up', '<p>Keep them warm and still. If it\'s hard to breathe, let them sit up. If they\'re throwing up, turn them on their side.</p>')}
+          ${step('drink', 'No drinks, and don\'t count on Benadryl', '<p>It works too slowly for this.</p>')}
+          ${step('heart', 'If they stop breathing or moving', '<p>Start CPR. Push down on the middle of the chest, about 100 times a minute, until help takes over.</p>')}
+          ${step('er', 'Go to the ER, even if it gets better', '<p>A reaction can come back hours later.</p>')}
+        </ol>
+      </section>
+      ${facts()}
+      <p class="soft end-note">You don't need anyone's permission to call ${prefs.number}. Steps are from FARE, the American Red Cross, and Mayo Clinic.</p>
+      <button class="link" data-act="restart">Start over</button>
+    </div>
+  </main>`;
+}
+
+function watchScreen(result) {
+  return `
+  <main class="alarm watch">
+    <div class="alarm-top">
+      <h1 tabindex="-1">Stay with them and keep watching.</h1>
+      <div class="seen">${result.signs.map((s, i) => `<span class="${i === 0 ? 'spot' : ''}" data-seen="${s.id}">${shape(s.id)}</span>`).join('')}</div>
+      <p class="lead">One small sign can turn serious fast. Tell an adult now, even if they brush it off. Not sure? Call ${prefs.number}.</p>
+      <div class="big-two"><button class="show" data-act="show">Show them the card</button></div>
+      ${alsoGrid(result.signs[0].id)}
+    </div>
+    <div class="alarm-rest">
+      ${facts()}
+      <button class="link" data-act="restart">Start over</button>
+    </div>
+  </main>`;
 }
 
 function cardScreen(result) {
   const red = result.level === 'emergency';
-  const who = [state.who || 'Someone here', state.age && `age ${state.age}`].filter(Boolean).join(', ');
+  const card = savedFor();
+  const age = state.age || card?.age;
+  const who = [state.who || 'Someone here', age && `age ${age}`].filter(Boolean).join(', ');
   const steps = red
     ? [state.epiAt ? 'EpiPen used. If they aren\'t better 5 minutes after, they may need a second.' : 'Use an EpiPen now if there is one.',
        `Call ${prefs.number}. Say "anaphylaxis."`,
@@ -273,53 +317,83 @@ function cardScreen(result) {
        'Tell their parents or emergency contact.',
        'Follow their allergy plan if a doctor gave them one.',
        `Any new or worse sign: use an EpiPen if there is one and call ${prefs.number}.`];
+  const fact = (k, v, live = '') => (v ? `<div><dt>${k}</dt><dd ${live ? `data-live="${live}"` : ''}>${esc(v)}</dd></div>` : '');
   return `
   <main class="card ${state.flipped ? 'flipped' : ''}">
-    <p class="brand">${shape('mascot')}Believe Me</p>
-    <h1 tabindex="-1">${red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
-    <ul class="now">${result.signs.map((s) => `<li>${shape(s.id)}<span>${s.card}</span></li>`).join('')}</ul>
-    <dl>
-      <div><dt>Who</dt><dd>${esc(who)}</dd></div>
-      <div><dt>Ate</dt><dd>${esc(state.food || 'Not sure')}</dd></div>
-      <div><dt>Started</dt><dd data-live="started">${startedText()}</dd></div>
-      ${state.epiAt ? `<div><dt>EpiPen</dt><dd data-live="epi">${epiText()}</dd></div>` : ''}
-    </dl>
-    <p class="risk">${red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
-    <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-    <p class="source">From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross</p>
+    <div class="card-top">
+      <h1 tabindex="-1">${red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
+      <ul>${result.signs.map((s) => `<li>${shape(s.id)}<span>${s.card}</span></li>`).join('')}</ul>
+    </div>
+    <div class="card-rest">
+      <p class="risk">${red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
+      <dl>${fact('Who', who)}${fact('Ate', state.food || 'Not sure')}${fact('Allergic to', card?.allergies)}${fact('Started', startedText(), 'started')}${state.epiAt ? fact('EpiPen', epiText(), 'epi') : fact('EpiPen', card?.pen)}</dl>
+      <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+      <p class="soft">From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross</p>
+    </div>
   </main>
-  <div class="dock card-dock">
-    <button class="tool back" data-act="back" aria-label="Back">${icon('back')}</button>
-    <button class="tool" data-act="flip">Flip to face them</button>
-    ${callButton(`Call ${prefs.number}`)}
+  <div class="tools">
+    <button data-act="back">${icon('back')}Back</button>
+    <button data-act="flip">${icon('flip')}Flip</button>
+    <button data-act="text">${icon('text')}Text it</button>
   </div>`;
 }
 
 // ---------- motion ----------
 
-const $ = (q) => app.querySelector(q);
-
 function arrive(screen) {
   if (calm) return;
   if (screen === 'emergency') {
     wordsIn($('.shout'), { step: 45, from: 'translate3d(0, 0.7em, 0)' });
+    if (innerWidth >= 1088) $('.alarm-rest').animate({ transform: ['translate3d(100%, 0, 0)', 'none'] }, { duration: 650, easing: SETTLE });
   } else if (screen === 'watch') {
-    wordsIn($('main > h1'), { step: 35 });
-  } else if (screen === 'ask') {
-    app.querySelectorAll('h1 > span').forEach((line, i) => wordsIn(line, { delay: i * 90, step: 45 }));
-    // Every sign works from the first moment, even while its picture is still landing.
-    app.querySelectorAll('.list .art').forEach((art, i) => blurIn(art, 'translate3d(0, 3.5rem, 0)', { delay: i * 22, duration: 750, copies: 3 }));
-  } else {
-    blurIn($('.card'), 'translate3d(0, 32vh, 0)', { duration: 700, copies: 6, shutter: 9 });
+    wordsIn($('h1'), { step: 35 });
+    if (innerWidth >= 1088) $('.alarm-rest').animate({ transform: ['translate3d(100%, 0, 0)', 'none'] }, { duration: 650, easing: SETTLE });
+  } else if (screen !== 'ask') {
+    blurIn($('.card'), 'translate3d(0, 24vh, 0)', { duration: 620, copies: 4, shutter: 7 });
   }
+}
+
+// The tapped row turns into the next screen: a flat block of color that opens
+// from the exact spot you touched. The screen itself is drawn on a plain timer,
+// so it shows up even if the animation doesn't.
+let turning = 0;
+function reveal(from, draw) {
+  const next = assess(state.signs).level;
+  if (calm || !from) { draw(); return; }
+  document.querySelectorAll('.slab, .rider').forEach((old) => old.remove());
+  const { left, top, width, height } = from.getBoundingClientRect();
+  const art = from.querySelector('.art');
+  const spot = art?.getBoundingClientRect();
+  const slab = document.createElement('div');
+  slab.className = 'slab';
+  slab.style.background = COLORS[next];
+  document.body.append(slab);
+  if (art) {
+    const rider = art.cloneNode(true);
+    rider.className = 'rider';
+    Object.assign(rider.style, { left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px`, height: `${spot.height}px` });
+    document.body.append(rider);
+  }
+  slab.animate([
+    { transform: `translate3d(${left}px, ${top}px, 0) scale(${width / innerWidth}, ${height / innerHeight})` },
+    { transform: 'none' },
+  ], { duration: 300, easing: RAMP, fill: 'both' });
+  clearTimeout(turning);
+  turning = setTimeout(() => {
+    draw();
+    document.querySelectorAll('.slab, .rider').forEach((old) => old.remove());
+    const land = $('.spot');
+    if (!land || !spot) return;
+    const to = land.getBoundingClientRect();
+    blurIn(land, `translate3d(${spot.left - to.left}px, ${spot.top - to.top}px, 0) scale(${spot.width / to.width})`, { duration: 620, fade: false, copies: 5, shutter: 18 });
+  }, 300);
 }
 
 // ---------- drawing ----------
 
-let shown = '';
 function render({ focus = false } = {}) {
   const result = assess(state.signs);
-  if (result.level === 'none') state.view = 'ask';
+  if (result.level === 'none') state.view = 'main';
 
   let screen = 'ask';
   let html;
@@ -331,71 +405,26 @@ function render({ focus = false } = {}) {
     html = emergencyScreen(result);
   } else if (result.level === 'watch') {
     screen = 'watch';
-    html = watchScreen();
+    html = watchScreen(result);
   } else {
     html = askScreen();
   }
 
   const changed = shown !== screen;
+  const typing = $('#say')?.value;
+  const open = $('.how')?.open;
   shown = screen;
   document.body.dataset.screen = screen;
   document.querySelector('meta[name="theme-color"]').content = COLORS[screen];
+  app.classList.toggle('arriving', changed);
+  topEl.innerHTML = header(screen);
   app.innerHTML = html;
+  if (!changed && typing) $('#say').value = typing;
+  if (!changed && open && $('.how')) $('.how').open = true;
   if (changed) window.scrollTo({ top: 0, behavior: 'instant' });
-  if (focus && changed) app.querySelector('h1')?.focus({ preventScroll: true });
+  if (focus && changed) $('h1')?.focus({ preventScroll: true });
   save();
   if (changed) arrive(screen);
-}
-
-// The tapped row turns into the next screen: a flat block of color that opens
-// from the exact spot you touched. The screen itself is drawn on a plain timer,
-// so it shows up even if the animation doesn't.
-let turning = 0;
-function reveal(from, draw) {
-  const next = assess(state.signs).level;
-  if (calm || !from) { draw(); return; }
-  const { left, top, width, height } = from.getBoundingClientRect();
-  const art = from.querySelector('.art');
-  const spot = art.getBoundingClientRect();
-  document.querySelectorAll('.slab, .rider').forEach((old) => old.remove());
-  const slab = document.createElement('div');
-  slab.className = 'slab';
-  slab.style.background = COLORS[next];
-  const rider = art.cloneNode(true);
-  rider.className = 'rider';
-  Object.assign(rider.style, { left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px`, height: `${spot.height}px` });
-  document.body.append(slab, rider);
-  slab.animate([
-    { transform: `translate3d(${left}px, ${top}px, 0) scale(${width / innerWidth}, ${height / innerHeight})` },
-    { transform: 'none' },
-  ], { duration: 300, easing: RAMP, fill: 'both' });
-  clearTimeout(turning);
-  turning = setTimeout(() => {
-    draw();
-    slab.remove();
-    rider.remove();
-    const land = app.querySelector('.spot');
-    if (!land) return;
-    const to = land.getBoundingClientRect();
-    blurIn(land, `translate3d(${spot.left - to.left}px, ${spot.top - to.top}px, 0) scale(${spot.width / to.width})`, { duration: 620, fade: false, copies: 6, shutter: 20 });
-  }, 300);
-}
-
-function tapSign(id, from) {
-  const before = assess(state.signs).level;
-  state.signs = state.signs.includes(id) ? state.signs.filter((s) => s !== id) : [...state.signs, id];
-  state.startedAt ??= Date.now();
-  const after = assess(state.signs).level;
-  if (after === 'emergency' && before !== 'emergency') {
-    state.redAt = Date.now();
-    navigator.vibrate?.([200, 100, 200]);
-    keepAwake();
-    // Must run inside the tap, or phones block the sound.
-    if (spokenFor !== 'emergency') say(`This could be a severe allergic reaction. Call ${spokenNumber()} now.`);
-    spokenFor = 'emergency';
-  }
-  if (after !== before && after !== 'none') reveal(from, () => { render({ focus: true }); });
-  else render({ focus: true });
 }
 
 function toast(text) {
@@ -408,67 +437,117 @@ function toast(text) {
   setTimeout(() => el.remove(), 3500);
 }
 
+/** Every new set of signs goes through here, tapped or typed. */
+function setSigns(ids, from) {
+  const before = assess(state.signs).level;
+  state.signs = ids;
+  if (ids.length) state.startedAt ??= Date.now();
+  const after = assess(ids).level;
+  if (after === 'emergency' && before !== 'emergency') {
+    state.redAt = Date.now();
+    navigator.vibrate?.([200, 100, 200]);
+    keepAwake();
+    // Must run inside the tap, or phones block the sound.
+    if (spokenFor !== 'emergency') say(`This could be a severe allergic reaction. Call ${spokenNumber()} now.`);
+    spokenFor = 'emergency';
+  }
+  if (after !== before && after !== 'none') { reveal(from, () => render({ focus: true })); return; }
+  if (after === before && after !== 'none') { addSign(from); return; }
+  render({ focus: true });
+}
+
+// Adding a second or third sign keeps the page still. Only the small parts that changed move.
+function addSign(from) {
+  const result = assess(state.signs);
+  const id = from?.dataset?.sign;
+  const old = new Set([...app.querySelectorAll('[data-seen]')].map((el) => el.dataset.seen));
+  render();
+  if (!id) return;
+  const button = $(`[data-sign="${id}"]`);
+  button?.focus({ preventScroll: true });
+  const chip = $(`[data-seen="${id}"]`);
+  if (!calm && chip && !old.has(id) && button) {
+    const a = button.querySelector('.art').getBoundingClientRect();
+    const b = chip.getBoundingClientRect();
+    blurIn(chip, `translate3d(${a.left - b.left}px, ${a.top - b.top}px, 0) scale(${a.width / b.width})`, { duration: 560, fade: false, copies: 4, shutter: 14 });
+  }
+  document.getElementById('status').textContent = result.signs.some((s) => s.id === id) ? 'Added to the card' : 'Taken off the card';
+}
+
+function hear(found) {
+  heard = found;
+  $('.heard').innerHTML = heardHTML();
+  if (!calm) $('.heard').animate({ opacity: [0, 1], transform: ['translate3d(0, 0.75rem, 0)', 'none'] }, { duration: 380, easing: SETTLE });
+}
+
 const actions = {
   show() { state.view = 'card'; keepAwake(); render({ focus: true }); },
   back() { state.view = 'main'; state.flipped = false; render({ focus: true }); },
   flip() {
     state.flipped = !state.flipped;
-    app.querySelector('.card').classList.toggle('flipped', state.flipped);
+    $('.card').classList.toggle('flipped', state.flipped);
+    // Upside down, the top of the card is at the bottom of the page.
+    window.scrollTo({ top: state.flipped ? document.documentElement.scrollHeight : 0, behavior: 'instant' });
     save();
   },
   epi() { state.epiAt = Date.now(); render(); },
   'undo-epi'() { state.epiAt = null; render(); },
-  how() {
-    const el = app.querySelector('.how');
-    el.open = true;
-    el.scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
-  },
   text() {
     // Opens the phone's own messages app with the facts filled in. Nothing sends until they press send.
-    const body = encodeURIComponent(textMessage());
-    location.href = `sms:?&body=${body}`;
+    const to = (loadCard()?.phone || '').replace(/[^\d+]/g, '');
+    location.href = `sms:${to}?&body=${encodeURIComponent(textMessage())}`;
   },
-  mute() { prefs.muted = !prefs.muted; if (prefs.muted) window.speechSynthesis?.cancel(); render(); },
-  practice() { prefs.practice = !prefs.practice; actions.restart(); },
-  restart() { window.speechSynthesis?.cancel(); spokenFor = ''; state = fresh(); render(); },
+  'use-heard'(el) {
+    if (heard.food) state.food ||= heard.food;
+    const ids = heard.signs;
+    heard = null;
+    setSigns(ids, el);
+  },
+  mute() { prefs.muted = !prefs.muted; if (prefs.muted) window.speechSynthesis?.cancel(); topEl.innerHTML = header(shown); save(); },
+  practice() { prefs.practice = !prefs.practice; actions.restart(); window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); },
+  restart() { window.speechSynthesis?.cancel(); spokenFor = ''; heard = null; state = fresh(); render(); },
   call() { window.speechSynthesis?.cancel(); },
   'practice-call'() { window.speechSynthesis?.cancel(); toast(`Practice only. For real, this calls ${prefs.number}.`); },
 };
 
-app.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-sign],[data-act],[data-set]');
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-sign],[data-act],[data-ask],[data-unhear]');
   if (!el) return;
-  if (el.dataset.sign) {
-    return tapSign(el.dataset.sign, el);
-  }
-  if (el.dataset.act) return actions[el.dataset.act]();
-  const { set, value } = el.dataset;
-  if (set === 'startPick') {
-    state.startPick = Number(value);
-    state.startedAt = Date.now() - state.startPick * 60000;
-  } else {
-    state[set] = state[set] === value ? '' : value;
-  }
-  render();
+  const { sign, act, ask, unhear } = el.dataset;
+  if (sign) setSigns(state.signs.includes(sign) ? state.signs.filter((s) => s !== sign) : [...state.signs, sign], el);
+  else if (act) actions[act]?.(el);
+  else if (ask) hear({ signs: [], food: '', answers: QUESTIONS.filter((q) => q.id === ask) });
+  else if (unhear) hear({ ...heard, signs: heard.signs.filter((s) => s !== unhear) });
+});
+
+app.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const box = $('#say');
+  if (!box.value.trim()) { box.focus(); return; }
+  box.blur();
+  hear(understand(box.value));
 });
 
 app.addEventListener('input', (e) => {
   const key = e.target.dataset.input;
   if (!key) return;
-  if (key === 'number') { prefs.number = e.target.value; render(); return; }
-  if (key === 'age') e.target.value = e.target.value.replace(/\D/g, '');
-  state[key] = e.target.value.trim();
-  if (key === 'food') {
-    app.querySelectorAll('[data-set="food"]').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.value === state.food)));
-  }
-  save();
+  const { value } = e.target;
+  if (key === 'age') { state.age = e.target.value = value.replace(/\D/g, ''); save(); return; }
+  if (key === 'food-text') { state.food = value.trim(); save(); return; }
+  if (key === 'startPick') { state.startPick = Number(value); state.startedAt = Date.now() - state.startPick * 60000; }
+  if (key === 'who') state.who = value;
+  if (key === 'food') { state.otherFood = value === 'other'; state.food = value === 'other' ? '' : value; }
+  render();
+  $(state.otherFood && key === 'food' ? '[data-input="food-text"]' : `[data-input="${key}"]`)?.focus({ preventScroll: true });
 });
+
+document.getElementById('number').addEventListener('change', (e) => { prefs.number = e.target.value; render(); });
 
 // Keep every clock on the screen true.
 let toldSecond = false;
 setInterval(() => {
   const put = (name, text) => {
-    const el = app.querySelector(`[data-live="${name}"]`);
+    const el = $(`[data-live="${name}"]`);
     if (el && el.textContent !== text) el.textContent = text;
   };
   put('started', startedText());
@@ -486,22 +565,14 @@ document.addEventListener('visibilitychange', () => {
 // Drop ?practice from the address, so a bookmark or home screen icon always opens the real thing.
 if (prefs.practice) history.replaceState(null, '', location.pathname + location.hash);
 
+setupForm(document.querySelector('[data-mine]'), document.querySelector('[data-mine-note]'));
 restore();
+document.getElementById('number').innerHTML = NUMBERS.map((n) => `<option ${n === prefs.number ? 'selected' : ''}>${n}</option>`).join('');
 render();
 
-// Eyes follow the mouse. Phones skip this.
-if (!calm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-  let queued = false;
-  addEventListener('pointermove', (e) => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const move = `translate(${((e.clientX / innerWidth - 0.5) * 7).toFixed(1)}px, ${((e.clientY / innerHeight - 0.5) * 5).toFixed(1)}px)`;
-      app.querySelectorAll('.list .look').forEach((look) => { look.style.transform = move; });
-    });
-  }, { passive: true });
-}
+// The rest of the page: nice to have, never needed.
+// It waits until the signs have landed, so nothing competes with them.
+setTimeout(() => { import('./more.js?v=1228193213').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});

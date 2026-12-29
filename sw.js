@@ -1,7 +1,7 @@
 // Saves the page on the phone so it opens with no signal.
 // Network first, so a safety fix always reaches people who are online.
-const CACHE = 'believe-me-1228191006';
-const FILES = ['./', 'index.html', 'story.html', 'styles.css', 'story.css', 'app.js', 'rules.js', 'shapes.js', 'motion.js', 'story.js', 'ribs.js', 'manifest.webmanifest',
+const CACHE = 'believe-me-1228193213';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'rules.js', 'shapes.js', 'ask.js', 'profile.js', 'motion.js', 'more.js', 'ribs.js', 'manifest.webmanifest',
   'fonts/inter.woff2', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
