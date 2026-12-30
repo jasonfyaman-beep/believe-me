@@ -1,10 +1,10 @@
-import { SIGNS, assess } from './rules.js?v=1229022336';
-import { shape } from './shapes.js?v=1229022336';
-import { understand, QUESTIONS } from './ask.js?v=1229022336';
-import { loadCard, setupForm } from './profile.js?v=1229022336';
-import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1229022336';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1229022336';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1229022336';
+import { SIGNS, assess } from './rules.js?v=1230132140';
+import { shape } from './shapes.js?v=1230132140';
+import { understand, QUESTIONS } from './ask.js?v=1230132140';
+import { loadCard, setupForm } from './profile.js?v=1230132140';
+import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1230132140';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1230132140';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1230132140';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -775,7 +775,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1229022336').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=1230132140').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
