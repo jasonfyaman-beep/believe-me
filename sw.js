@@ -1,6 +1,6 @@
 // Saves the page on the phone so it opens with no signal.
 // Network first, so a safety fix always reaches people who are online.
-const CACHE = 'believe-me-1229022437';
+const CACHE = 'believe-me-1230132157';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'rules.js', 'shapes.js', 'ask.js', 'profile.js', 'cpr.js', 'guides.js', 'lang.js', 'glow.js', 'motion.js', 'more.js', 'manifest.webmanifest',
   'fonts/inter.woff2', 'icons/icon.svg', 'icons/icon-192.png'];
 
