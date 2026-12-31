@@ -4,7 +4,7 @@
 
 You tap what you see, or type it. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
-While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it plays a beat to push to (110 a minute), stops after 30 pushes for 2 breaths, then starts again. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
+While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it shows you where to be and where your hands go. When you tap Start, it counts you in and plays a beat to push to (110 a minute). After 30 pushes it talks you through 2 breaths, gives you time to get your hands back, and starts again. The whole stop is just under 10 seconds, the most the guidelines allow. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
 **[Open it](https://jasonfyaman-beep.github.io/believe-me/)** or **[try it safely in practice mode](https://jasonfyaman-beep.github.io/believe-me/?practice)**, where calls are turned off.
 
@@ -63,7 +63,7 @@ It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from s
 - `rules.js`: the safety rules
 - `ask.js`: the "type it or ask a question" box. Not AI: it matches words to a fixed list of signs and written answers
 - `app.js`: the tool itself
-- `cpr.js`: the CPR beat and the stop for 2 breaths
+- `cpr.js`: the countdown, the CPR beat and the stop for 2 breaths
 - `guides.js`: the CPR and EpiPen words and pictures for each body size
 - `profile.js`: the allergy card saved on the phone
 - `shapes.js`: the symptom characters, drawn in code
@@ -75,7 +75,7 @@ python3 -m http.server 8000
 npm test
 ```
 
-`npm test` checks every possible combination of signs (2,048 of them) and the typed box.
+`npm test` checks every possible combination of signs (2,048 of them), the typed box and the CPR timing.
 
 ## Sources
 

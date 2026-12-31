@@ -1,16 +1,22 @@
 // CPR, one tap away. A steady beat you can hear, see and (on Android) feel.
-// American Heart Association: push 100 to 120 times a minute. This runs at 110,
-// 30 pushes and then a short stop for 2 breaths. The stop is 6.3 seconds, because
-// it should always stay under 10.
+// American Heart Association and Red Cross: push 100 to 120 times a minute, 30
+// pushes then 2 breaths, about 1 second each, and never stop pushing for 10
+// seconds or more. This runs at 110 a minute, and the stop for breaths uses
+// almost all of the 10 seconds, so there's time to move to the head and back.
 export const BPM = 110;
-const GAP = 60 / BPM;
-export const PAUSE = [['ready', 1.7], ['blow', 1], ['out', 1.1], ['blow', 1], ['out', 1.1], ['hands', 0.4]];
+export const GAP = 60 / BPM;
+// After you tap Start: time to put the phone down and get your hands in place.
+export const LEAD = [['place', 2], ['count', 1, 3], ['count', 1, 2], ['count', 1, 1]];
+// Move to the head, blow, let it out, blow, move back, then 3-2-1 at the speed of the pushes.
+export const PAUSE = [['ready', 3.1], ['blow', 1, 1], ['out', 1.4], ['blow', 1, 2], ['hands', 1.05], ['count', GAP, 3], ['count', GAP, 2], ['count', GAP, 1]];
 
 let audio = null;
 let timer = 0;
 let next = 0;
 let count = 0; // the push we're on, 1 to 30
-let rest = -1; // where we are in the stop for breaths, or -1 while pushing
+let queue = []; // the countdown or the stop for breaths. Empty while pushing
+let resting = false;
+let clock = 0;
 let startedAt = 0;
 let quiet = false;
 let breaths = true;
@@ -28,43 +34,52 @@ function tone(at, from, to, long, loud) {
   osc.stop(at + long + 0.02);
 }
 
-/** What comes next, and how long until the thing after it. */
-function step() {
-  if (rest >= 0) {
-    const [type, long] = PAUSE[rest];
-    const now = { type, long, n: rest < 3 ? 1 : 2 };
-    rest = rest + 1 < PAUSE.length ? rest + 1 : -1;
-    return now;
-  }
-  count = (count % 30) + 1;
-  if (count === 30 && breaths) rest = 0;
-  return { type: 'push', long: GAP, n: count };
-}
+const now = () => (audio && audio.state === 'running' ? audio.currentTime : performance.now() / 1000);
 
-/** Must be called from a tap, or phones block the sound. onStep runs on every push and every part of the breaths. */
-export function startBeat(onStep, muted, withBreaths = true) {
-  stopBeat();
-  quiet = muted; breaths = withBreaths;
-  startedAt = Date.now();
-  count = 0; rest = -1;
+/** Wakes the sound up early, from the tap that opens the screen, so the first beat isn't late. */
+export function wakeSound() {
   const Audio = window.AudioContext || window.webkitAudioContext;
   try { audio ??= Audio ? new Audio() : null; audio?.resume(); } catch { audio = null; }
-  const now = () => (audio && audio.state === 'running' ? audio.currentTime : performance.now() / 1000);
-  let clock = now();
-  next = clock + 0.15;
+}
+
+/** What comes next, and how long until the thing after it. */
+function step() {
+  if (queue.length) {
+    const [type, long, n = 0] = queue.shift();
+    return { type, long, n, resting };
+  }
+  resting = false;
+  count = (count % 30) + 1;
+  if (count === 30 && breaths) { queue = [...PAUSE]; resting = true; }
+  return { type: 'push', long: GAP, n: count, resting: false };
+}
+
+/** Must be called from a tap, or phones block the sound. onStep runs on every push, count and part of the breaths. */
+export function startBeat(onStep, muted, withBreaths = true) {
+  stopBeat();
+  wakeSound();
+  quiet = muted; breaths = withBreaths;
+  startedAt = Date.now() + LEAD.reduce((sum, [, long]) => sum + long, 0) * 1000;
+  count = 0; queue = [...LEAD]; resting = false;
+  clock = now();
+  next = clock + 0.05;
   let source = audio?.state;
   // Beats are booked slightly ahead on the audio clock, so a busy phone can't make them drift.
   const plan = () => {
-    if (audio?.state !== source) { source = audio?.state; next = now() + 0.05; }
+    // The sound turned on or off: move to the other clock without losing our place.
+    if (audio?.state !== source) { source = audio?.state; next = now() + Math.max(0.02, next - clock); }
     clock = now();
+    if (next < clock - 0.3) next = clock + 0.05; // the phone was asleep: carry on, don't rush to catch up
     while (next < clock + 0.12) {
       const s = step();
       if (audio?.state === 'running') {
         const at = Math.max(next, clock);
         if (s.type === 'push') { const f = s.n === 1 ? 1175 : 880; tone(at, f, f, 0.09, 0.9); }
+        if (s.type === 'count') tone(at, 587, 587, 0.09, 0.7);
         if (s.type === 'blow') tone(at, 330, 494, s.long, 0.35);
       }
-      setTimeout(() => { if (timer) { onStep(s); if (s.type === 'push') navigator.vibrate?.(40); } }, Math.max(0, (next - clock) * 1000));
+      const mine = timer;
+      setTimeout(() => { if (timer && (timer === mine || !mine)) { onStep(s); if (s.type === 'push' || s.type === 'count') navigator.vibrate?.(40); } }, Math.max(0, (next - clock) * 1000));
       next += s.long;
     }
   };
@@ -74,7 +89,12 @@ export function startBeat(onStep, muted, withBreaths = true) {
 
 export function stopBeat() { clearInterval(timer); timer = 0; }
 export const setQuiet = (on) => { quiet = on; };
-/** Turning breaths off in the middle of one goes straight back to pushing. */
-export function setBreaths(on) { breaths = on; if (!on) rest = -1; }
+/** Turning breaths off in the middle of a stop goes back to pushing, with time to get your hands back. */
+export function setBreaths(on) {
+  breaths = on;
+  if (!on && resting && queue.length > 3) { queue = PAUSE.slice(-4); next = now() + 0.05; }
+}
 export const beating = () => timer !== 0;
-export const cprSeconds = () => (startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0);
+export const cprSeconds = () => (startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0);
+// A phone call or another app can turn the sound off. Turn it back on when they return.
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden && timer) audio?.resume(); });

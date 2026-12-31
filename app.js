@@ -1,11 +1,11 @@
-import { SIGNS, assess } from './rules.js?v=1230132157';
-import { shape } from './shapes.js?v=1230132157';
-import { understand, QUESTIONS } from './ask.js?v=1230132157';
-import { loadCard, setupForm } from './profile.js?v=1230132157';
-import { startBeat, stopBeat, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1230132157';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1230132157';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1230132157';
-import { LANGS } from './lang.js?v=1230132157';
+import { SIGNS, assess } from './rules.js?v=1230233721';
+import { shape } from './shapes.js?v=1230233721';
+import { understand, QUESTIONS } from './ask.js?v=1230233721';
+import { loadCard, setupForm } from './profile.js?v=1230233721';
+import { startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1230233721';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1230233721';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1230233721';
+import { LANGS } from './lang.js?v=1230233721';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -387,7 +387,8 @@ function cardScreen(result) {
   </div>`;
 }
 
-// For when they stop breathing. The beat starts the moment you open it.
+// For when they stop breathing. First it helps you get in position. You tap Start,
+// it counts you in, and then the beat begins.
 const cprBody = () => state.body || bodyFor(state.age || savedFor()?.age);
 
 function cprScreen() {
@@ -398,12 +399,14 @@ function cprScreen() {
   <main class="cpr">
     <div class="cpr-top">
       <div class="bodies" role="group" aria-label="Who needs CPR?">${Object.entries(BODIES).map(([key, b]) => `<button data-act="body" data-body="${key}" aria-pressed="${key === id}"><b>${b.name}</b><span>${b.who}</span></button>`).join('')}</div>
-      <h1 tabindex="-1" data-cue>Push with the beat.</h1>
-      <div class="press" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="press-block"><span data-beat>1</span></div><div class="press-floor"></div>
+${pushing ? `      <h1 tabindex="-1" data-cue>Get ready.</h1>
+      <div class="press" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="press-block"><i class="fill-up"></i><span data-beat></span></div><div class="press-floor"></div>
         <div class="line"><svg class="pulse" viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="${Array.from({ length: 8 }, (_, k) => `M${k * 200} 34h84l8-26 14 48 10-22h84`).join('')}"/></svg></div></div>
-      <p class="cpr-now" data-now>${body.deep}</p>
+      <p class="cpr-now" data-now>${body.deep}</p>` : `      <h1 tabindex="-1">Get in position.</h1>
+      <div class="place">${handsPic(id).replace('0 0 300 190', id === 'baby' ? '36 8 228 182' : '78 0 144 190')}<ol>${body.place.map((line) => `<li>${line}</li>`).join('')}</ol></div>
+      <button class="call huge start" data-act="push">Start</button>`}
       ${callButton(`Call ${prefs.number} on speaker`, 'huge')}
-      <div class="cpr-line"><span><span data-live="cpr">${clock(cprSeconds())}</span> of CPR</span><button class="link" data-act="breaths">${state.breaths ? "Can't do breaths? Just push" : 'Add the 2 breaths'}</button></div>
+      <div class="cpr-line">${pushing ? `<span><span data-live="cpr">${clock(cprSeconds())}</span> of CPR</span>` : ''}<button class="link" data-act="breaths">${state.breaths ? "Can't do breaths? Just push" : 'Add the 2 breaths'}</button></div>
     </div>
     <ol class="cpr-cards">
       ${card(handsPic(id), '30 pushes', [body.hands, `<b>${body.deep}</b> Let the chest come all the way back up.`, body.also])}
@@ -442,32 +445,43 @@ function penScreen() {
 let counting = 0;
 let beatMove = null;
 let ring = 0;
-let cycles = 0;
-function onBeat({ type, n, long }) {
+let pushing = false; // false while they get in position
+let last = null;
+function onBeat(s, again = false) {
+  const { type, n, long, resting } = s;
   const label = $('[data-beat]');
   if (!label) { stopBeat(); return; }
+  const first = last?.type === 'count';
+  last = s;
   const block = $('.press-block');
-  const cue = $('[data-cue]');
-  const now = $('[data-now]');
   const body = BODIES[cprBody()];
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
-  const resting = type !== 'push';
-  $('.press').classList.toggle('resting', resting);
-  if (resting) {
-    put(cue, 'Now 2 breaths.');
-    put(label, { ready: 'Tilt head back', blow: `Blow ${n}`, out: 'Let it out', hands: 'Hands back on' }[type]);
-    put(now, type === 'ready' ? body.mouth : body.blow);
-    if (type === 'ready') { say(cycles ? 'Two breaths.' : body.say); cycles += 1; }
-    if (type === 'hands') say('Push.');
-    if (type === 'blow' && !calm) block.animate({ transform: ['none', 'scale(1.06)', 'none'] }, { duration: long * 2000, easing: 'ease-in-out' });
+  const push = type === 'push';
+  const classes = $('.press').classList;
+  classes.toggle('resting', resting);
+  classes.toggle('waiting', !push && !resting);
+  classes.toggle('digits', push || type === 'count');
+  // The last few pushes warn you, so the stop for breaths isn't a surprise.
+  const soon = push && state.breaths && n > 24;
+  put($('[data-cue]'), push ? (soon ? 'Breaths next.' : 'Push with the beat.') : !resting ? 'Get ready.' : type === 'hands' || type === 'count' ? 'Back to pushing.' : 'Now 2 breaths.');
+  put(label, { ready: 'Tilt head back', blow: `Blow ${n}`, out: 'Let it out', hands: 'Hands back on', place: 'Hands on chest' }[type] || String(n));
+  put($('[data-now]'), type === 'ready' ? body.seal : type === 'blow' || type === 'out' ? body.blow : body.deep);
+  if (again) return;
+  if (type === 'place') say('Hands on the chest.');
+  if (type === 'count' && !resting) say(['', 'One', 'Two', 'Three'][n]);
+  if (push && n === 1 && first) say('Push.');
+  if (soon && n === 25) say('Breaths next.');
+  if (type === 'ready') say(body.say);
+  if (type === 'blow') say(n === 1 ? 'Blow.' : 'Again.');
+  if (type === 'hands') say('Hands back on the chest.');
+  if (!push) {
+    // A bar fills up to show how long each part lasts.
+    if (type !== 'count') $('.fill-up').animate({ transform: ['scaleX(0)', 'scaleX(1)'] }, { duration: long * 1000 });
     return;
   }
-  put(cue, 'Push with the beat.');
-  put(label, String(n));
-  put(now, body.deep);
   beatMove?.cancel();
   beatMove = block.animate(
-    { transform: ['translate3d(0, 0, 0)', 'translate3d(0, 2.25rem, 0)', 'translate3d(0, 0, 0)'], offset: [0, 0.32, 1], easing: ['cubic-bezier(0.3, 0, 0.2, 1)', 'cubic-bezier(0.3, 0, 0.4, 1)'] },
+    { transform: ['translate3d(0, 0, 0)', 'translate3d(0, 2.25rem, 0)', 'translate3d(0, 0, 0)'], offset: [0, 0.2, 1], easing: ['cubic-bezier(0.3, 0, 0.2, 1)', 'cubic-bezier(0.3, 0, 0.4, 1)'] },
     { duration: 500 },
   );
   if (calm) return;
@@ -699,8 +713,8 @@ const actions = {
     counting = setInterval(tick, 1000);
   },
   'pen-used'() { state.epiAt = Date.now(); actions.back(); },
-  body(el) { state.body = el.dataset.body; render(); say(`${BODIES[state.body].hands}`); },
-  breaths() { state.breaths = !state.breaths; setBreaths(state.breaths); render(); },
+  body(el) { state.body = el.dataset.body; render(); if (pushing && last) { onBeat(last, true); say(`${BODIES[state.body].place[2]}`); } else say(BODIES[state.body].ready); },
+  breaths() { state.breaths = !state.breaths; setBreaths(state.breaths); render(); if (pushing && last) onBeat(last, true); },
   'is-this'() { const card = loadCard(); state.who = card.name; render(); document.getElementById('status').textContent = 'Filled in'; },
   'undo-epi'() { state.epiAt = null; render(); },
   text() {
@@ -718,11 +732,17 @@ const actions = {
     state.cpr = true;
     navigator.vibrate?.(80);
     keepAwake();
+    stopBeat();
+    pushing = false;
     render({ focus: true });
+    wakeSound();
+    say(BODIES[cprBody()].ready);
+  },
+  push() {
+    pushing = true; last = null;
+    render();
     // Runs inside the tap, so the phone lets the sound play.
-    cycles = 0;
     startBeat(onBeat, prefs.muted, state.breaths);
-    say('Push hard and fast, in the middle of the chest. I will tell you when to do breaths.');
   },
   mute() { prefs.muted = !prefs.muted; setQuiet(prefs.muted); if (prefs.muted) window.speechSynthesis?.cancel(); topEl.innerHTML = header(shown); save(); },
   practice() { prefs.practice = !prefs.practice; actions.restart(); window.scrollTo({ top: 0, behavior: calm ? 'instant' : 'smooth' }); },
@@ -797,7 +817,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1230132157').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=1230233721').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
