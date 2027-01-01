@@ -1,11 +1,11 @@
-import { SIGNS, assess } from './rules.js?v=0101164633';
-import { shape } from './shapes.js?v=0101164633';
-import { understand, QUESTIONS } from './ask.js?v=0101164633';
-import { loadCard, setupForm } from './profile.js?v=0101164633';
-import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101164633';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101164633';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101164633';
-import { LANGS } from './lang.js?v=0101164633';
+import { SIGNS, assess } from './rules.js?v=0101164739';
+import { shape } from './shapes.js?v=0101164739';
+import { understand, QUESTIONS } from './ask.js?v=0101164739';
+import { loadCard, setupForm } from './profile.js?v=0101164739';
+import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101164739';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101164739';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101164739';
+import { LANGS } from './lang.js?v=0101164739';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -297,10 +297,10 @@ function emergencyScreen(result) {
         ${callButton(`Call ${prefs.number}`, 'huge')}
         <button class="show" data-act="show">Show them the card</button>
       </div>
-      <p class="backed">${icon('check')}<span>From the <b>American Academy of Pediatrics</b> and FARE emergency plans</span></p>
       ${isThis(card)}
       ${alsoGrid(result.signs[0].id)}
       ${cprBar()}
+      <p class="backed">${icon('check')}<span>From the <b>American Academy of Pediatrics</b> and FARE emergency plans</span></p>
       ${timing}
     </div>
     <div class="alarm-rest">
@@ -835,7 +835,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=0101164633').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=0101164739').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
