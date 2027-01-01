@@ -3,6 +3,8 @@
 // Source for signs and rules:
 //   FARE Food Allergy & Anaphylaxis Emergency Care Plan (8/2025)
 //   https://www.foodallergy.org/symptoms
+// Checked against a second plan, which has nearly the same signs and the same rules 1 to 3:
+//   American Academy of Pediatrics Allergy and Anaphylaxis Emergency Plan (updated 4/2026)
 //
 // Rule 1: any ONE severe sign            -> emergency
 // Rule 2: mild signs in TWO+ body areas  -> emergency

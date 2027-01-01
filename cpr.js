@@ -7,8 +7,10 @@ export const BPM = 110;
 export const GAP = 60 / BPM;
 // After you tap Start: time to put the phone down and get your hands in place.
 export const LEAD = [['place', 2], ['count', 1, 3], ['count', 1, 2], ['count', 1, 1]];
-// Move to the head, blow, let it out, blow, move back, then 3-2-1 at the speed of the pushes.
-export const PAUSE = [['ready', 3.1], ['blow', 1, 1], ['out', 1.4], ['blow', 1, 2], ['hands', 1.05], ['count', GAP, 3], ['count', GAP, 2], ['count', GAP, 1]];
+// Move to the head, blow, let it out, blow, move back, then 2-1 at the speed of the pushes.
+// The stop itself can't be longer, so the warning starts 10 pushes early (WARN) instead.
+export const PAUSE = [['ready', 3.7], ['blow', 1, 1], ['out', 1.3], ['blow', 1, 2], ['hands', 1.2], ['count', GAP, 2], ['count', GAP, 1]];
+export const WARN = 20;
 
 let audio = null;
 let timer = 0;
@@ -76,6 +78,7 @@ export function startBeat(onStep, muted, withBreaths = true) {
         const at = Math.max(next, clock);
         if (s.type === 'push') { const f = s.n === 1 ? 1175 : 880; tone(at, f, f, 0.09, 0.9); }
         if (s.type === 'count') tone(at, 587, 587, 0.09, 0.7);
+        if (s.type === 'ready') tone(at, 660, 440, 0.4, 0.6);
         if (s.type === 'blow') tone(at, 330, 494, s.long, 0.35);
       }
       const mine = timer;
@@ -92,7 +95,7 @@ export const setQuiet = (on) => { quiet = on; };
 /** Turning breaths off in the middle of a stop goes back to pushing, with time to get your hands back. */
 export function setBreaths(on) {
   breaths = on;
-  if (!on && resting && queue.length > 3) { queue = PAUSE.slice(-4); next = now() + 0.05; }
+  if (!on && resting && queue.length > 2) { queue = PAUSE.slice(-3); next = now() + 0.05; }
 }
 export const beating = () => timer !== 0;
 export const cprSeconds = () => (startedAt ? Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) : 0);

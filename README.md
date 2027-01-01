@@ -4,7 +4,7 @@
 
 You tap what you see, or type it. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
-While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it shows you where to be and where your hands go. When you tap Start, it counts you in and plays a beat to push to (110 a minute). After 30 pushes it talks you through 2 breaths, gives you time to get your hands back, and starts again. The whole stop is just under 10 seconds, the most the guidelines allow. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
+While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it shows you where to be and where your hands go. When you tap Start, it counts you in and plays a beat to push to (110 a minute). After 30 pushes it talks you through 2 breaths, gives you time to get your hands back, and starts again. The last 10 pushes count down to the breaths and tell you what to do next. The whole stop is just under 10 seconds, the most the guidelines allow. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
 **[Open it](https://jasonfyaman-beep.github.io/believe-me/)** or **[try it safely in practice mode](https://jasonfyaman-beep.github.io/believe-me/?practice)**, where calls are turned off.
 
@@ -27,11 +27,12 @@ First aid guides tell you what to do. This one is built to convince someone else
 
 - It says the warning **out loud**, so it isn't just you saying it.
 - It turns what you tapped into a **card they can read**, and the card flips to face them.
-- It shows **where every step comes from**.
+- It shows **who says so**. The card names the American Academy of Pediatrics and FARE, links to both, and tells a doubting adult to call 911 and ask.
+- The card switches to **Spanish or Hindi**, for an adult who reads those better than English.
 
 ## The rules
 
-No AI runs in the app. The rules are fixed, in [`rules.js`](rules.js), and follow the FARE Food Allergy & Anaphylaxis Emergency Care Plan (8/2025).
+No AI runs in the app. The rules are fixed, in [`rules.js`](rules.js), and follow the FARE Food Allergy & Anaphylaxis Emergency Care Plan (8/2025). We checked them against the American Academy of Pediatrics emergency plan (April 2026), which has nearly the same signs and the same three rules.
 
 | Tapped | Result |
 |---|---|
@@ -54,7 +55,7 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 | Someone trusts it over a doctor | It never says "you're fine," and it always points to 911 or an adult | A doctor checks every step |
 | It calls 911 when it wasn't needed | The rules copy FARE's plan and don't add extra alarms, except the burning lips choice above | Test the wording with real families |
 | No signal | The whole site saves itself on the first visit | Get it onto phones ahead of time through schools |
-| English only | Short, plain words | Spanish first |
+| Only the card is translated | Short, plain words | Translate the whole app, with native speakers checking it |
 
 ## Run it
 
@@ -81,6 +82,8 @@ npm test
 
 - [EpiPen4Schools survey, 2015](https://www.rti.org/publication/epipen4schools-pilot-survey-occurrence-anaphylaxis-triggers-epinephrine-administration-u-school-sett)
 - [Epinephrine before the emergency department, 2017](https://pubmed.ncbi.nlm.nih.gov/28711194/)
+- [American Academy of Pediatrics: anaphylaxis](https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx)
+- [American Academy of Pediatrics: Allergy and Anaphylaxis Emergency Plan, April 2026](https://www.uua.org/files/2026-05/Allergy_and_Anaphylaxis_Emergency_Plan_AEP.pdf)
 - [FARE: symptoms](https://www.foodallergy.org/symptoms)
 - [FARE: Emergency Care Plan (PDF)](https://www.vdh.virginia.gov/content/uploads/sites/58/ECP-FAAP-FARE-Food-Allergy-and-Anaphylaxis-Emergency-Care-Plan.pdf)
 - [American Red Cross: anaphylaxis](https://www.redcross.org/take-a-class/resources/articles/anaphylaxis-awareness-and-response)

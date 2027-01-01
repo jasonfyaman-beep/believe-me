@@ -11,8 +11,8 @@ test('2 breaths of 1 second each, with time to let the air out', () => {
 });
 test('pushing never stops for 10 seconds, but there is time to move', () => {
   assert.ok(total(PAUSE) + GAP < 10);
-  assert.ok(PAUSE[0][1] >= 3);
-  assert.ok(total(PAUSE.slice(4)) >= 2.5);
+  assert.ok(PAUSE[0][1] >= 3.5);
+  assert.ok(total(PAUSE.slice(4)) >= 2.2);
 });
 test('Start gives you 5 seconds and a 3-2-1', () => {
   assert.equal(total(LEAD), 5);

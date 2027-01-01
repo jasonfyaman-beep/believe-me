@@ -247,6 +247,7 @@ body[data-screen='cpr'] { --bg: var(--ink); --fg: #fff; background: radial-gradi
 .fill-up { position: absolute; inset: 0; border-radius: inherit; background: rgb(255 255 255 / 0.2); transform: scaleX(0); transform-origin: 0 0; }
 .press-block { overflow: hidden; }
 .press-block span { position: relative; }
+.rise { position: absolute; inset: 0; background: var(--blue); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 0.25s ease-out; }
 .waiting .press-block { background: #3A3A3F; font-size: 2.5rem; letter-spacing: -0.01em; }
 .waiting .pulse { animation-play-state: paused; }
 /* The stop for breaths: blue, bigger words, nothing pushing. */
@@ -297,6 +298,17 @@ body[data-screen^='card'] { background: #fff; }
 .card-rest { padding: 1.25rem var(--side) 0; }
 .risk { font-weight: 410; font-size: 1.375rem; line-height: 1.2; }
 body[data-screen='card-red'] .risk { color: var(--red); }
+/* Who says so. A doubting adult should see a name they trust, and be able to check it. */
+.backed { display: flex; gap: 0.625rem; align-items: center; font-size: 1rem; line-height: 1.3; margin-top: 1.125rem; }
+.card .backed { padding: 0.75rem 0.875rem; border-radius: var(--r); background: rgb(0 0 0 / 0.16); }
+body[data-screen='card-watch'] .backed { background: rgb(0 0 0 / 0.07); }
+.backed .icon { flex: none; }
+.proof { margin-top: 1rem; padding: 1.125rem 1.25rem 1.25rem; border-radius: var(--r-big); background: var(--fill); }
+.proof h2 { font-size: 1.375rem; line-height: 1.2; padding-bottom: 0.75rem; }
+.proof ul { display: grid; gap: 0.875rem; }
+.proof a { display: inline-block; font-weight: 510; font-size: 1.125rem; line-height: 1.3; padding: 0.25rem 0; text-decoration: underline; text-underline-offset: 0.2em; }
+.proof li p { line-height: 1.38; }
+.proof .ask-them { font-weight: 510; font-size: 1.1875rem; line-height: 1.3; padding: 1rem 0 0.5rem; }
 .card dl { padding: 0.875rem 0 0.5rem; }
 .card dl > div { display: grid; grid-template-columns: 6.25rem 1fr; padding: 0.25rem 0; align-items: baseline; }
 .card dt { color: var(--soft); }

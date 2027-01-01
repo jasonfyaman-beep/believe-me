@@ -1,6 +1,6 @@
 // The card in other languages, so the person you're showing it to can read it.
 // Only the card changes. Names, foods and allergies someone typed stay as they typed them.
-// Every line has to be checked by a person who reads that language before it goes live.
+// Checked before going live: Spanish by Vivan, Hindi by his family.
 export const LANGS = {
   en: null,
   es: {

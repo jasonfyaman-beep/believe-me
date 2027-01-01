@@ -1,11 +1,11 @@
-import { SIGNS, assess } from './rules.js?v=1230233721';
-import { shape } from './shapes.js?v=1230233721';
-import { understand, QUESTIONS } from './ask.js?v=1230233721';
-import { loadCard, setupForm } from './profile.js?v=1230233721';
-import { startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=1230233721';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=1230233721';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=1230233721';
-import { LANGS } from './lang.js?v=1230233721';
+import { SIGNS, assess } from './rules.js?v=0101164633';
+import { shape } from './shapes.js?v=0101164633';
+import { understand, QUESTIONS } from './ask.js?v=0101164633';
+import { loadCard, setupForm } from './profile.js?v=0101164633';
+import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101164633';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101164633';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101164633';
+import { LANGS } from './lang.js?v=0101164633';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -81,6 +81,11 @@ const lower = (s) => s[0].toLowerCase() + s.slice(1);
 /** The saved card, but only if it belongs to the person having the reaction. */
 const savedFor = () => { const card = loadCard(); return card?.name && state.who === card.name ? card : null; };
 
+// Where a doubting adult can check for themselves.
+const AAP = 'https://www.healthychildren.org/English/health-issues/injuries-emergencies/Pages/Anaphylaxis.aspx';
+const FARE = 'https://www.foodallergy.org/symptoms';
+const check = (href, name, words = '') => `<li><a href="${href}" target="_blank" rel="noopener">${name}</a>${words && `<p>${words}</p>`}</li>`;
+
 // Plain facts, ready to text to a parent, a nurse, or whoever isn't in the room.
 function textMessage() {
   const result = assess(state.signs);
@@ -95,6 +100,7 @@ function textMessage() {
     `${startedLabel()}: ${startedText().toLowerCase()}`,
     state.epiAt && `EpiPen: ${epiText().toLowerCase()}`,
     result.level === 'emergency' && `This needs ${prefs.number} now, even if it looks better.`,
+    `These signs are from the American Academy of Pediatrics. Check them: ${AAP}`,
   ].filter(Boolean).join('\n');
 }
 
@@ -120,6 +126,7 @@ const callButton = (label, cls = '') => (prefs.practice
   : `<a class="call ${cls}" href="tel:${prefs.number}" data-act="call">${label}</a>`);
 
 const ICON = {
+  check: '<circle cx="12" cy="12" r="9.500"/><path d="M7.500 12.500l3 3 6-6.500"/>',
   sound: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>',
   muted: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
   back: '<path d="M14.500 5.500L8 12l6.500 6.500"/>',
@@ -290,6 +297,7 @@ function emergencyScreen(result) {
         ${callButton(`Call ${prefs.number}`, 'huge')}
         <button class="show" data-act="show">Show them the card</button>
       </div>
+      <p class="backed">${icon('check')}<span>From the <b>American Academy of Pediatrics</b> and FARE emergency plans</span></p>
       ${isThis(card)}
       ${alsoGrid(result.signs[0].id)}
       ${cprBar()}
@@ -309,7 +317,7 @@ function emergencyScreen(result) {
         </ol>
       </section>
       ${facts()}
-      <p class="soft end-note">You don't need anyone's permission to call ${prefs.number}. Steps are from FARE, the American Red Cross, and Mayo Clinic.</p>
+      <p class="soft end-note">You don't need anyone's permission to call ${prefs.number}. Steps are from FARE, the American Academy of Pediatrics, the American Red Cross, and Mayo Clinic.</p>
       <button class="link" data-act="restart">Start over</button>
     </div>
   </main>`;
@@ -372,12 +380,20 @@ function cardScreen(result) {
     <div class="card-top">
       <h1 tabindex="-1">${L ? L.title[red ? 0 : 1] : red ? 'Signs of a severe allergic reaction' : 'This may be an allergic reaction'}</h1>
       <ul>${result.signs.map((s) => `<li>${shape(s.id)}<span>${L ? L.signs[s.id] : s.card}</span></li>`).join('')}</ul>
+      <p class="backed">${icon('check')}<span>${L ? L.from : 'From the <b>American Academy of Pediatrics</b> emergency plan'}</span></p>
     </div>
     <div class="card-rest">
       <p class="risk">${L ? L.risk[red ? 0 : 1] : red ? 'This can become life-threatening in minutes.' : 'This can get worse fast.'}</p>
       <ol>${steps.map((s) => `<li>${s}</li>`).join('')}</ol>
       <dl>${fact(label.who, who)}${fact(label.ate, L?.foods[state.food] || state.food)}${fact(label.allergic, card?.allergies)}${fact(state.startPick === '' ? label.noticed : label.started, times.started, 'started')}${state.epiAt ? fact(label.pen, times.epi, 'epi') : fact(label.pen, card?.pen)}</dl>
-      <p class="soft">${L ? L.from : 'From the FARE Food Allergy &amp; Anaphylaxis Emergency Care Plan and the American Red Cross'}</p>
+      <section class="proof">
+        ${L ? '' : "<h2>Don't trust an app? Check it.</h2>"}
+        <ul>
+          ${check(AAP, 'American Academy of Pediatrics', L ? '' : red ? 'The main group for kids\u2019 doctors. Its plan says: \u201CIf in doubt, give epinephrine.\u201D' : 'The main group for kids\u2019 doctors. Its plan says to watch one mild sign closely, and use epinephrine if there\u2019s more than one.')}
+          ${check(FARE, 'FARE (Food Allergy Research &amp; Education)', L ? '' : red ? 'Its emergency plan says to give epinephrine and call 911.' : 'Its emergency plan says to stay with them and watch for changes.')}
+        </ul>
+        ${L ? '' : `<p class="ask-them">Still not sure? Call ${prefs.number} and ask them.</p><p class="soft">These groups don't run this site. It uses their public plans, plus the Red Cross for how to lay someone down.</p>`}
+      </section>
     </div>
   </main>
   <div class="tools">
@@ -400,7 +416,7 @@ function cprScreen() {
     <div class="cpr-top">
       <div class="bodies" role="group" aria-label="Who needs CPR?">${Object.entries(BODIES).map(([key, b]) => `<button data-act="body" data-body="${key}" aria-pressed="${key === id}"><b>${b.name}</b><span>${b.who}</span></button>`).join('')}</div>
 ${pushing ? `      <h1 tabindex="-1" data-cue>Get ready.</h1>
-      <div class="press" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="press-block"><i class="fill-up"></i><span data-beat></span></div><div class="press-floor"></div>
+      <div class="press" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="press-block"><i class="rise"></i><i class="fill-up"></i><span data-beat></span></div><div class="press-floor"></div>
         <div class="line"><svg class="pulse" viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="${Array.from({ length: 8 }, (_, k) => `M${k * 200} 34h84l8-26 14 48 10-22h84`).join('')}"/></svg></div></div>
       <p class="cpr-now" data-now>${body.deep}</p>` : `      <h1 tabindex="-1">Get in position.</h1>
       <div class="place">${handsPic(id).replace('0 0 300 190', id === 'baby' ? '36 8 228 182' : '78 0 144 190')}<ol>${body.place.map((line) => `<li>${line}</li>`).join('')}</ol></div>
@@ -461,16 +477,18 @@ function onBeat(s, again = false) {
   classes.toggle('resting', resting);
   classes.toggle('waiting', !push && !resting);
   classes.toggle('digits', push || type === 'count');
-  // The last few pushes warn you, so the stop for breaths isn't a surprise.
-  const soon = push && state.breaths && n > 24;
-  put($('[data-cue]'), push ? (soon ? 'Breaths next.' : 'Push with the beat.') : !resting ? 'Get ready.' : type === 'hands' || type === 'count' ? 'Back to pushing.' : 'Now 2 breaths.');
+  // The last 10 pushes count down to the breaths and say what to do next, so the stop isn't a surprise.
+  const soon = push && state.breaths && n > WARN;
+  $('.rise').style.transform = `scaleY(${soon ? (n - WARN) / 10 : 0})`;
+  put($('[data-cue]'), push ? (soon ? `Breaths in ${31 - n}.` : 'Push with the beat.') : !resting ? 'Get ready.' : type === 'hands' || type === 'count' ? 'Back to pushing.' : 'Now 2 breaths.');
   put(label, { ready: 'Tilt head back', blow: `Blow ${n}`, out: 'Let it out', hands: 'Hands back on', place: 'Hands on chest' }[type] || String(n));
-  put($('[data-now]'), type === 'ready' ? body.seal : type === 'blow' || type === 'out' ? body.blow : body.deep);
+  put($('[data-now]'), type === 'ready' ? body.seal : soon ? `Next: ${lower(body.seal)}` : type === 'blow' || type === 'out' ? body.blow : body.deep);
   if (again) return;
   if (type === 'place') say('Hands on the chest.');
   if (type === 'count' && !resting) say(['', 'One', 'Two', 'Three'][n]);
   if (push && n === 1 && first) say('Push.');
-  if (soon && n === 25) say('Breaths next.');
+  if (soon && n === WARN + 1) say('Ten more, then two breaths.');
+  if (soon && n === 27) say('Get ready.');
   if (type === 'ready') say(body.say);
   if (type === 'blow') say(n === 1 ? 'Blow.' : 'Again.');
   if (type === 'hands') say('Hands back on the chest.');
@@ -817,7 +835,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=1230233721').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=0101164633').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
