@@ -4,7 +4,7 @@
 
 You tap what you see, or type it. If it could be a severe food allergy reaction, the screen turns red, tells you to call 911, and says it out loud. Then it makes a card with the facts that you can hold up to the people who think you're overreacting.
 
-While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it shows you where to be and where your hands go. When you tap Start, it counts you in and plays a beat to push to (110 a minute). After 30 pushes it talks you through 2 breaths, gives you time to get your hands back, and starts again. The last 10 pushes count down to the breaths and tell you what to do next. The whole stop is just under 10 seconds, the most the guidelines allow. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
+While you wait for help, it walks you through what to do: the EpiPen (with a timer, because a second dose may be needed about 5 minutes later), what to tell 911, how to lay them down, and what to do if they stop breathing. Not sure what you're seeing? It walks you through three quick looks (look, listen, ask) without needing to know the cause. If nothing shows up, it tells you to stay and counts down to checking again. A CPR screen is one tap away from almost every screen. You pick baby, child, or teen/adult, and it shows you where to be and where your hands go. When you tap Start, it counts you in and plays a beat to push to (110 a minute). After 30 pushes it talks you through 2 breaths, gives you time to get your hands back, and starts again. The last 10 pushes count down to the breaths and tell you what to do next. The whole stop is just under 10 seconds, the most the guidelines allow. The EpiPen guide is three pictures, and it counts the 3 seconds with you. You can also fill in an allergy card ahead of time. It stays on your phone, and nothing is sent unless you text it yourself.
 
 **[Open it](https://jasonfyaman-beep.github.io/believe-me/)** or **[try it safely in practice mode](https://jasonfyaman-beep.github.io/believe-me/?practice)**, where calls are turned off.
 
@@ -45,14 +45,14 @@ It never says someone is safe. One wording choice is ours: the plan says "itchy 
 ## Limits
 
 - It does not diagnose, and it does not replace 911, epinephrine, or a doctor's plan.
-- It has not been reviewed by a doctor.
+- Vivan's mom, a doctor, looked it over and said it's good. It has not had a formal medical review.
 - Testing with real people has not happened yet. Results will go here, good or bad.
 
 ## What could go wrong, and what's next
 
 | Problem | What we do now | What's next |
 |---|---|---|
-| Someone trusts it over a doctor | It never says "you're fine," and it always points to 911 or an adult | A doctor checks every step |
+| Someone trusts it over a doctor | It never says "you're fine," and it always points to 911 or an adult | An allergy doctor we aren't related to checks every step |
 | It calls 911 when it wasn't needed | The rules copy FARE's plan and don't add extra alarms, except the burning lips choice above | Test the wording with real families |
 | No signal | The whole site saves itself on the first visit | Get it onto phones ahead of time through schools |
 | Only the card is translated | Short, plain words | Translate the whole app, with native speakers checking it |

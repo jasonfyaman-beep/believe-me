@@ -10,9 +10,9 @@ export const BODIES = {
     seal: 'Cover the mouth and nose with your mouth.',
     mouth: 'Tilt the head back a little. Cover the mouth and nose with your mouth.',
     blow: 'Two small puffs, 1 second each. Watch the chest rise.',
-    say: 'Stop. Cover the mouth and nose with your mouth.',
+    say: 'Stop. Tilt the head a little. Cover the mouth and nose.',
     place: ['Lay them on their back on something firm.', 'Stand or kneel beside them.', 'Two thumbs in the middle of the chest.'],
-    ready: 'Lay the baby on their back on something firm. Put two thumbs in the middle of the chest. Then tap start.',
+    ready: 'Lay the baby on their back on something firm. Put two thumbs in the middle of the chest. Call 911 on speaker. Then tap start.',
   },
   child: {
     name: 'Child', who: '1 to about 12',
@@ -24,7 +24,7 @@ export const BODIES = {
     blow: 'Two breaths, 1 second each. Watch the chest rise.',
     say: 'Stop. Tilt the head back. Pinch the nose.',
     place: ['Lay them flat on their back, on the floor.', 'Kneel beside their chest.', 'One hand in the middle of the chest.'],
-    ready: 'Lay them flat and kneel beside them. Put one hand in the middle of the chest. Then tap start.',
+    ready: 'Lay them flat and kneel beside them. Put one hand in the middle of the chest. Call 911 on speaker. Then tap start.',
   },
   adult: {
     name: 'Teen or adult', who: '13 and up',
@@ -36,7 +36,7 @@ export const BODIES = {
     blow: 'Two breaths, 1 second each. Watch the chest rise.',
     say: 'Stop. Tilt the head back. Pinch the nose.',
     place: ['Lay them flat on their back, on the floor.', 'Kneel beside their chest.', 'Both hands in the middle of the chest.'],
-    ready: 'Lay them flat and kneel beside them. Put both hands in the middle of the chest. Then tap start.',
+    ready: 'Lay them flat and kneel beside them. Put both hands in the middle of the chest. Call 911 on speaker. Then tap start.',
   },
 };
 

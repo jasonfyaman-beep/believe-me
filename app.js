@@ -1,18 +1,19 @@
-import { SIGNS, assess } from './rules.js?v=0101164739';
-import { shape } from './shapes.js?v=0101164739';
-import { understand, QUESTIONS } from './ask.js?v=0101164739';
-import { loadCard, setupForm } from './profile.js?v=0101164739';
-import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101164739';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101164739';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101164739';
-import { LANGS } from './lang.js?v=0101164739';
+import { SIGNS, assess } from './rules.js?v=0101234316';
+import { shape } from './shapes.js?v=0101234316';
+import { understand, QUESTIONS } from './ask.js?v=0101234316';
+import { loadCard, setupForm } from './profile.js?v=0101234316';
+import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101234316';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101234316';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101234316';
+import { STEPS, WAIT } from './check.js?v=0101234316';
+import { LANGS } from './lang.js?v=0101234316';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
 const STARTS = [['', 'Not sure'], [0, 'just now'], [2, '2 minutes ago'], [5, '5 minutes ago'], [10, '10 minutes ago'], [20, 'over 20 minutes ago'], [60, 'over an hour ago']];
 const NUMBERS = ['911', '112', '999'];
 const STORE = 'believe-me-v2';
-const COLORS = { ask: '#FDFDFD', emergency: '#C8102E', watch: '#FFD23F', 'card-red': '#C8102E', 'card-watch': '#FFD23F', cpr: '#0B0B0C', pen: '#FDFDFD' };
+const COLORS = { ask: '#FDFDFD', emergency: '#C8102E', watch: '#FFD23F', 'card-red': '#C8102E', 'card-watch': '#FFD23F', cpr: '#0B0B0C', pen: '#FDFDFD', check1: '#FDFDFD', check2: '#FDFDFD', check3: '#FDFDFD', check4: '#FDFDFD' };
 
 const app = document.getElementById('app');
 const topEl = document.getElementById('top');
@@ -21,7 +22,7 @@ const $ = (q) => app.querySelector(q);
 
 const fresh = () => ({
   signs: [], food: '', otherFood: false, who: '', age: '', startedAt: null, startPick: '',
-  view: 'main', lang: 'en', cpr: false, pen: false, body: '', breaths: true, flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
+  view: 'main', check: 0, againAt: null, lang: 'en', cpr: false, pen: false, body: '', breaths: true, flipped: false, openedAt: Date.now(), redAt: null, epiAt: null,
 });
 
 let state = fresh();
@@ -236,13 +237,15 @@ function askScreen() {
   return `
   <main class="ask">
     <h1>Allergic reaction?<br>Tap what you see.</h1>
-    ${cprBar()}
+    <div class="first">${cprBar()}
+      <button class="unsure" data-act="check"><span>Not sure?</span><b>Walk me through it</b></button></div>
     ${state.signs.length ? `<button class="resume" data-act="resume"><span class="art">${SIGNS.filter((s) => state.signs.includes(s.id)).slice(0, 4).map((s) => `<i>${shape(s.id)}</i>`).join('')}</span><b>See what to do</b></button>` : ''}
     <div class="signs">
       <div class="tiles">${severe.slice(0, 3).map(tile).join('')}</div>
       <div class="rows">${severe.slice(3).map(row).join('')}</div>
       <h2 class="soft">Smaller signs</h2>
       <div class="rows small">${mild.map(row).join('')}</div>
+      <button class="none" data-act="check">None of these fit</button>
     </div>
     <form class="say" data-say>
       <label for="say">Or type it, or ask a question</label>
@@ -250,6 +253,46 @@ function askScreen() {
       <div class="heard" aria-live="polite">${heardHTML()}</div>
       <p class="tries">${['none', 'wrong', 'benadryl'].map((id) => `<button type="button" data-ask="${id}">${QUESTIONS.find((q) => q.id === id).q}</button>`).join('')}</p>
     </form>
+  </main>`;
+}
+
+// For when nothing on the list seems to fit. Look, listen, ask.
+function checkScreen() {
+  const step = STEPS[state.check - 1];
+  const picked = step.see.some(([id]) => state.signs.includes(id));
+  return `
+  <main class="check">
+    <p class="soft">Step ${state.check} of ${STEPS.length}</p>
+    <h1 tabindex="-1">${step.title}</h1>
+    <p class="check-how">Tap anything that fits.</p>
+    <div class="rows">
+      ${state.check === 1 ? '<button class="row wake" data-act="cpr"><span class="art">' + shape('mascot') + '</span><span class="row-words"><span>Won\'t wake up and not breathing</span></span></button>' : ''}
+      ${step.see.map(([id, words]) => `<button class="row" data-sign="${id}" aria-pressed="${state.signs.includes(id)}"><span class="art">${shape(id)}</span><span class="row-words"><span>${words}</span></span></button>`).join('')}
+    </div>
+    <button class="solid next" data-act="next">${picked ? 'Next' : 'None of these'}</button>
+  </main>`;
+}
+
+const againSeconds = () => Math.max(0, Math.ceil((state.againAt - Date.now()) / 1000));
+function nothingScreen() {
+  return `
+  <main class="check">
+    <h1 tabindex="-1">No clear signs yet. Don't leave them.</h1>
+    <p class="check-how">That doesn't mean they're okay. Signs can take minutes to a few hours to show up.</p>
+    <ol class="check-do">
+      <li>Stay with them, and tell an adult.</li>
+      <li>Check again in <b data-live="again">${clock(againSeconds())}</b>. This page will tell you when.</li>
+      <li>Something still feels wrong? Call ${prefs.number}. You don't have to be sure.</li>
+    </ol>
+    <button class="solid next" data-act="check">Check again now</button>
+    ${callButton(`Call ${prefs.number}`, 'huge')}
+    <section class="proof">
+      <h2>Not from food?</h2>
+      <p>Bee stings and medicine can cause the same signs. If you see one, do the same thing.</p>
+      ${prefs.number === '911' ? `<p>Swallowed something they shouldn't have, or too much medicine? Poison Help is free, day and night: ${prefs.practice ? '1-800-222-1222' : '<a href="tel:18002221222">1-800-222-1222</a>'}</p>` : ''}
+      <p class="soft">From AAAAI and the US government's Poison Help line</p>
+    </section>
+    <button class="link" data-act="restart">Back to the list</button>
   </main>`;
 }
 
@@ -419,9 +462,11 @@ ${pushing ? `      <h1 tabindex="-1" data-cue>Get ready.</h1>
       <div class="press" aria-hidden="true"><i class="ring"></i><i class="ring"></i><i class="ring"></i><div class="press-block"><i class="rise"></i><i class="fill-up"></i><span data-beat></span></div><div class="press-floor"></div>
         <div class="line"><svg class="pulse" viewBox="0 0 1600 60" preserveAspectRatio="none"><path d="${Array.from({ length: 8 }, (_, k) => `M${k * 200} 34h84l8-26 14 48 10-22h84`).join('')}"/></svg></div></div>
       <p class="cpr-now" data-now>${body.deep}</p>` : `      <h1 tabindex="-1">Get in position.</h1>
+      <p class="cpr-when">Only if they won't wake up and aren't breathing, or only gasp.</p>
       <div class="place">${handsPic(id).replace('0 0 300 190', id === 'baby' ? '36 8 228 182' : '78 0 144 190')}<ol>${body.place.map((line) => `<li>${line}</li>`).join('')}</ol></div>
-      <button class="call huge start" data-act="push">Start</button>`}
-      ${callButton(`Call ${prefs.number} on speaker`, 'huge')}
+      ${callButton(`1. Call ${prefs.number} on speaker`, 'huge')}
+      <button class="call huge start" data-act="push">2. Start pushing</button>`}
+      ${pushing ? callButton(`Call ${prefs.number} on speaker`, 'huge') : ''}
       <div class="cpr-line">${pushing ? `<span><span data-live="cpr">${clock(cprSeconds())}</span> of CPR</span>` : ''}<button class="link" data-act="breaths">${state.breaths ? "Can't do breaths? Just push" : 'Add the 2 breaths'}</button></div>
     </div>
     <ol class="cpr-cards">
@@ -430,6 +475,7 @@ ${pushing ? `      <h1 tabindex="-1" data-cue>Get ready.</h1>
     </ol>
     <ul class="cpr-steps">
       <li><b>When to start:</b> they don't respond, and they aren't breathing or are only gasping. Lay them on their back on something firm.</li>
+      <li><b>On the phone with ${prefs.number}?</b> Do what they say. A call can mute the beat, but the number on the screen keeps going.</li>
       <li><b>Don't stop</b> until help takes over or they start breathing.</li>
       <li><b>Tired?</b> Switch with someone about every 2 minutes.</li>
       <li><b>Someone else there?</b> Send them for an AED, the shock machine on the wall. Turn it on and it talks you through it.</li>
@@ -481,7 +527,7 @@ function onBeat(s, again = false) {
   const soon = push && state.breaths && n > WARN;
   $('.rise').style.transform = `scaleY(${soon ? (n - WARN) / 10 : 0})`;
   put($('[data-cue]'), push ? (soon ? `Breaths in ${31 - n}.` : 'Push with the beat.') : !resting ? 'Get ready.' : type === 'hands' || type === 'count' ? 'Back to pushing.' : 'Now 2 breaths.');
-  put(label, { ready: 'Tilt head back', blow: `Blow ${n}`, out: 'Let it out', hands: 'Hands back on', place: 'Hands on chest' }[type] || String(n));
+  put(label, { ready: body === BODIES.baby ? 'Head back a bit' : 'Tilt head back', blow: `${body === BODIES.baby ? 'Puff' : 'Blow'} ${n}`, out: 'Let it out', hands: 'Hands back on', place: 'Hands on chest' }[type] || String(n));
   put($('[data-now]'), type === 'ready' ? body.seal : soon ? `Next: ${lower(body.seal)}` : type === 'blow' || type === 'out' ? body.blow : body.deep);
   if (again) return;
   if (type === 'place') say('Hands on the chest.');
@@ -490,7 +536,7 @@ function onBeat(s, again = false) {
   if (soon && n === WARN + 1) say('Ten more, then two breaths.');
   if (soon && n === 27) say('Get ready.');
   if (type === 'ready') say(body.say);
-  if (type === 'blow') say(n === 1 ? 'Blow.' : 'Again.');
+  if (type === 'blow') say(n === 2 ? 'Again.' : body === BODIES.baby ? 'Small puff.' : 'Blow.');
   if (type === 'hands') say('Hands back on the chest.');
   if (!push) {
     // A bar fills up to show how long each part lasts.
@@ -566,7 +612,7 @@ function reveal(from, draw) {
 
 // ---------- drawing ----------
 
-const DEPTH = { ask: 0, watch: 1, emergency: 1, 'card-red': 2, 'card-watch': 2, pen: 3, cpr: 4 };
+const DEPTH = { ask: 0, check1: 0.1, check2: 0.2, check3: 0.3, check4: 0.4, watch: 1, emergency: 1, 'card-red': 2, 'card-watch': 2, pen: 3, cpr: 4 };
 function render({ focus = false } = {}) {
   const result = assess(state.signs);
   if (result.level === 'none') state.view = 'main';
@@ -579,6 +625,9 @@ function render({ focus = false } = {}) {
   } else if (state.pen) {
     screen = 'pen';
     html = penScreen();
+  } else if (state.check) {
+    screen = `check${state.check}`;
+    html = state.check > STEPS.length ? nothingScreen() : checkScreen();
   } else if (state.view === 'list') {
     html = askScreen();
   } else if (state.view === 'card') {
@@ -623,6 +672,11 @@ function toast(text) {
 
 /** Every new set of signs goes through here, tapped or typed. */
 function setSigns(ids, from) {
+  // In the step-by-step check, small signs just get marked. A serious one, or two small ones, moves on.
+  if (state.check) {
+    if (assess(ids).level !== 'emergency') { state.signs = ids; if (ids.length) state.startedAt ??= Date.now(); render(); $(`[data-sign="${from?.dataset.sign}"]`)?.focus({ preventScroll: true }); return; }
+    state.check = 0;
+  }
   // From the list, taking a sign off keeps you on the list. Adding one moves you on.
   const list = state.view === 'list';
   const added = ids.length > state.signs.length;
@@ -674,6 +728,7 @@ function goBack() {
   window.speechSynthesis?.cancel();
   if (state.cpr) state.cpr = false;
   else if (state.pen) state.pen = false;
+  else if (state.check) { state.check = state.check > STEPS.length ? 0 : state.check - 1; if (!state.check && state.signs.length) state.view = 'list'; }
   else if (state.view === 'card') { state.view = 'main'; state.flipped = false; }
   else if (state.signs.length && state.view !== 'list') state.view = 'list';
   else return;
@@ -694,6 +749,14 @@ function leave(draw) {
 }
 
 const actions = {
+  check() { state.check = 1; state.signs = []; state.againAt = null; heard = null; render({ focus: true }); say(STEPS[0].say); },
+  next(el) {
+    if (state.check < STEPS.length) { state.check += 1; render({ focus: true }); say(STEPS[state.check - 1].say); return; }
+    if (state.signs.length) { state.check = 0; state.view = 'main'; keepAwake(); reveal(el, () => render({ focus: true })); return; }
+    state.check += 1; state.againAt = Date.now() + WAIT * 1000; keepAwake();
+    render({ focus: true });
+    say(`No clear signs yet. Stay with them, and check again in 5 minutes. If something feels wrong, call ${spokenNumber()}.`);
+  },
   show() { state.view = 'card'; keepAwake(); render({ focus: true }); },
   back() {
     // The phone's own back swipe and this button do the same thing.
@@ -809,6 +872,10 @@ setInterval(() => {
     const el = $(`[data-live="${name}"]`);
     if (el && el.textContent !== text) el.textContent = text;
   };
+  if (state.check > STEPS.length && state.againAt) {
+    put('again', clock(againSeconds()));
+    if (!againSeconds()) { state.againAt = null; navigator.vibrate?.([200, 100, 200]); say('Time to check them again.'); toast('Time to check them again'); }
+  }
   if (state.cpr) put('cpr', clock(cprSeconds()));
   const times = cardTimes();
   put('started', times.started);
@@ -835,7 +902,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=0101164739').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=0101234316').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
