@@ -68,7 +68,7 @@ It's plain HTML, CSS, and JavaScript. No libraries. The motion is written from s
 - `guides.js`: the CPR and EpiPen words and pictures for each body size
 - `profile.js`: the allergy card saved on the phone
 - `shapes.js`: the symptom characters, drawn in code
-- `motion.js`, `glow.js`, `more.js`: movement, the grainy color, and the lower half of the page
+- `motion.js`, `more.js`: movement, and the lower half of the page
 - `sw.js`: saves the whole site on the first visit, so it opens with no signal
 
 ```

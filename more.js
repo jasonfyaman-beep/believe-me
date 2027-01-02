@@ -2,7 +2,6 @@
 import { shape } from './shapes.js?v=0101234410';
 import { QUESTIONS } from './ask.js?v=0101234410';
 import { wordsIn, words, onSee, calm } from './motion.js?v=0101234410';
-import { glow } from './glow.js?v=0101234410';
 
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -29,15 +28,6 @@ if ('serviceWorker' in navigator) {
 const offer = (e) => { button.hidden = false; install.hidden = true; button.onclick = async () => { e.prompt(); if ((await e.userChoice).outcome === 'accepted') { button.hidden = true; install.hidden = false; install.textContent = 'Done. It\'s on your home screen.'; } }; };
 if (window.installOffer) offer(window.installOffer);
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer(e); });
-
-// Painted once, when you get close.
-const canvas = $('[data-glow]');
-const near = new IntersectionObserver(([e]) => {
-  if (!e.isIntersecting) return;
-  near.disconnect();
-  glow(canvas);
-}, { rootMargin: '900px' });
-near.observe(canvas);
 
 if (!calm) {
   $$('[data-words]').forEach((el) => {

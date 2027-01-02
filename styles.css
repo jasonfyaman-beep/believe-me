@@ -346,15 +346,18 @@ body[data-screen='card-watch'] .backed { background: rgb(0 0 0 / 0.07); }
 
 .big { font-size: clamp(2.125rem, 4.3vw, 4rem); line-height: 1.14; }
 .ready { position: relative; padding: 5rem var(--side) 5rem; }
-.glow { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ready-words { position: relative; max-width: 32rem; margin: 0 auto; }
 .prep { display: grid; gap: 2.5rem; padding-top: 2rem; }
 .prep h3 { font-size: 1.375rem; padding-bottom: 0.25rem; }
 .prep .solid { margin-top: 0.875rem; }
 .saved { font-weight: 510; padding-top: 0.5rem; }
 .ready .write { background: #fff; }
-/* Room for the dark band of color. Nothing is ever written on it. */
-.prep > li:nth-child(2) { margin-top: 11rem; }
+/* The card you fill in looks like a card. The mascot waits behind it. */
+.panel { position: relative; margin: 4.25rem -0.5rem 0; padding: 1.5rem 1.125rem 1.25rem; border-radius: var(--r-big); background: var(--fill); }
+.peek { position: absolute; z-index: -1; right: 1.75rem; top: -3.125rem; width: 4.75rem; height: 4.75rem; }
+.panel .note { text-wrap: pretty; }
+.peek svg { display: block; width: 100%; height: 100%; }
+.ready-words { z-index: 0; }
 .mine { padding-top: 0.75rem; }
 .mine .solid { width: 100%; margin: 1rem 0 0.75rem; }
 .number { padding-top: 2.5rem; }
@@ -380,7 +383,7 @@ body[data-screen='card-watch'] .backed { background: rgb(0 0 0 / 0.07); }
 .foot h2 { font-size: 1.1875rem; color: var(--ink); padding-bottom: 0.5rem; }
 .foot p + p { padding-top: 0.75rem; }
 .foot li a { display: inline-block; padding: 0.3125rem 0; }
-#number { min-height: 2.75rem; border: 0; border-radius: 0.875rem; padding: 0 2.25rem 0 1rem; min-height: 3rem; color: var(--ink); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230B0B0C' stroke-width='1.8'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center / 0.6875rem; }
+#number { min-height: 2.75rem; border: 0; border-radius: 0.875rem; padding: 0 2.25rem 0 1rem; min-height: 3rem; color: var(--ink); background: var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%230B0B0C' stroke-width='1.8'%3E%3Cpath d='M1 1.500l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1rem center / 0.6875rem; }
 
 /* ---------- Laptops ---------- */
 
@@ -430,7 +433,7 @@ body[data-screen='card-watch'] .backed { background: rgb(0 0 0 / 0.07); }
   .ready { padding: 8rem var(--side) 8rem; }
   .ready-words { max-width: 72rem; display: grid; grid-template-columns: 1fr 34rem; column-gap: 6rem; align-items: start; }
   .ready-words .big { max-width: 9ch; }
-  .prep > li:nth-child(2) { margin-top: 16rem; }
+  .panel { margin-inline: 0; padding: 2rem; }
   .prep { padding-top: 0.5rem; }
   .number { grid-column: 2; }
   .part { max-width: 78rem; padding: 10rem var(--side) 0; }

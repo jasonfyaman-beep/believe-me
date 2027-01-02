@@ -32,7 +32,6 @@
 
   <div class="more">
     <section class="ready" id="ready">
-      <canvas class="glow" data-glow aria-hidden="true"></canvas>
       <div class="ready-words">
         <h2 class="big" data-words>Get ready before it happens</h2>
         <ol class="prep">
@@ -42,7 +41,8 @@
             <button class="solid small" data-install-button hidden>Add to home screen</button>
             <p class="saved" data-saved hidden>Already saved on this phone. It opens with no signal.</p>
           </li>
-          <li>
+          <li class="panel">
+            <span class="peek" data-shape="mascot" aria-hidden="true"></span>
             <h3>Fill in an allergy card</h3>
             <form class="mine" data-mine autocomplete="off">
               <p class="fill">Name <input class="write" name="name" maxlength="24" aria-label="Their name" placeholder="Who it's for"></p>
