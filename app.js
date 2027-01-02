@@ -1,12 +1,12 @@
-import { SIGNS, assess } from './rules.js?v=0101234316';
-import { shape } from './shapes.js?v=0101234316';
-import { understand, QUESTIONS } from './ask.js?v=0101234316';
-import { loadCard, setupForm } from './profile.js?v=0101234316';
-import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101234316';
-import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101234316';
-import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101234316';
-import { STEPS, WAIT } from './check.js?v=0101234316';
-import { LANGS } from './lang.js?v=0101234316';
+import { SIGNS, assess } from './rules.js?v=0101234410';
+import { shape } from './shapes.js?v=0101234410';
+import { understand, QUESTIONS } from './ask.js?v=0101234410';
+import { loadCard, setupForm } from './profile.js?v=0101234410';
+import { WARN, startBeat, stopBeat, wakeSound, setQuiet, setBreaths, cprSeconds } from './cpr.js?v=0101234410';
+import { blurIn, wordsIn, RAMP, SETTLE, calm } from './motion.js?v=0101234410';
+import { BODIES, bodyFor, handsPic, mouthPic, PEN } from './guides.js?v=0101234410';
+import { STEPS, WAIT } from './check.js?v=0101234410';
+import { LANGS } from './lang.js?v=0101234410';
 
 const FOODS = ['Peanuts', 'Tree nuts', 'Milk', 'Egg', 'Fish', 'Shellfish', 'Wheat', 'Soy', 'Sesame'];
 const PEOPLE = ['My sister', 'My brother', 'My friend', 'My parent', 'My child', 'Me'];
@@ -902,7 +902,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.inst
 
 // The rest of the page: nice to have, never needed.
 // It waits until the signs have landed, so nothing competes with them.
-setTimeout(() => { import('./more.js?v=0101234316').catch(() => {}); }, 650);
+setTimeout(() => { import('./more.js?v=0101234410').catch(() => {}); }, 650);
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
