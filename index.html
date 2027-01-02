@@ -11,15 +11,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
-  <link rel="modulepreload" href="rules.js?v=0102012428">
-  <link rel="modulepreload" href="shapes.js?v=0102012428">
-  <link rel="modulepreload" href="ask.js?v=0102012428">
-  <link rel="modulepreload" href="profile.js?v=0102012428">
-  <link rel="modulepreload" href="cpr.js?v=0102012428">
-  <link rel="modulepreload" href="guides.js?v=0102012428">
-  <link rel="modulepreload" href="lang.js?v=0102012428">
-  <link rel="modulepreload" href="motion.js?v=0102012428">
-  <link rel="stylesheet" href="styles.css?v=0102012428">
+  <link rel="modulepreload" href="rules.js?v=0102014651">
+  <link rel="modulepreload" href="shapes.js?v=0102014651">
+  <link rel="modulepreload" href="ask.js?v=0102014651">
+  <link rel="modulepreload" href="profile.js?v=0102014651">
+  <link rel="modulepreload" href="cpr.js?v=0102014651">
+  <link rel="modulepreload" href="guides.js?v=0102014651">
+  <link rel="modulepreload" href="lang.js?v=0102014651">
+  <link rel="modulepreload" href="motion.js?v=0102014651">
+  <link rel="stylesheet" href="styles.css?v=0102014651">
 </head>
 <body data-screen="ask" class="first">
   <header id="top"></header>
@@ -33,29 +33,32 @@
   <div class="more">
     <section class="ready" id="ready">
       <div class="ready-words">
-        <h2 class="big" data-words>Get ready before it happens</h2>
+        <h2 class="big">Get ready before it happens</h2>
         <ol class="prep">
-          <li>
+          <li class="prep-keep">
             <h3>Keep it on your phone</h3>
             <p data-install>iPhone: tap Share, then Add to Home Screen. Android: tap the menu, then Add to Home screen. Open it once from there.</p>
             <button class="solid small" data-install-button hidden>Add to home screen</button>
             <p class="saved" data-saved hidden>Already saved on this phone. It opens with no signal.</p>
           </li>
-          <li class="panel">
-            <span class="peek" data-shape="mascot" aria-hidden="true"></span>
-            <h3>Fill in an allergy card</h3>
+          <li class="pass">
             <form class="mine" data-mine autocomplete="off">
-              <p class="fill">Name <input class="write" name="name" maxlength="24" aria-label="Their name" placeholder="Who it's for"></p>
-              <p class="fill">Age <input class="write short" name="age" inputmode="numeric" maxlength="3" aria-label="Their age" placeholder="?"></p>
-              <p class="fill">Allergic to <input class="write" name="allergies" maxlength="60" aria-label="What they are allergic to" placeholder="Peanuts, milk"></p>
-              <p class="fill">EpiPen is <input class="write" name="pen" maxlength="60" aria-label="Where the EpiPen is" placeholder="Blue backpack"></p>
-              <p class="fill">Text who <input class="write" name="contact" maxlength="24" aria-label="Who to text" placeholder="Mom"></p>
-              <p class="fill">Phone <input class="write" name="phone" type="tel" maxlength="20" aria-label="Their phone number" placeholder="Number"></p>
+              <h3>Fill in an allergy card</h3>
+              <div class="paper">
+              <div class="slots">
+                <label class="slot slot-name"><span>Name</span><input name="name" maxlength="24" aria-label="Their name" placeholder="Who it's for"></label>
+                <label class="slot slot-age"><span>Age</span><input name="age" inputmode="numeric" maxlength="3" aria-label="Their age" placeholder="0"></label>
+                <label class="slot slot-wide"><span>Allergic to</span><input name="allergies" maxlength="60" aria-label="What they are allergic to" placeholder="Peanuts, milk"></label>
+                <label class="slot slot-pen"><span>EpiPen is in</span><input name="pen" maxlength="60" aria-label="Where the EpiPen is" placeholder="Blue backpack"></label>
+                <label class="slot"><span>Text who</span><input name="contact" maxlength="24" aria-label="Who to text" placeholder="Mom"></label>
+                <label class="slot"><span>Their phone</span><input name="phone" type="tel" maxlength="20" aria-label="Their phone number" placeholder="Number"></label>
+              </div>
               <button class="solid" type="submit">Save it on this phone</button>
               <p class="note" data-mine-note role="status">One tap fills it in during an emergency. It never leaves your phone unless you text it.</p>
+              </div>
             </form>
           </li>
-          <li>
+          <li class="prep-try">
             <h3>Practice once</h3>
             <p>Calls are turned off, so you can try the whole thing.</p>
             <button class="solid small" data-act="practice">Start practice</button>
@@ -66,12 +69,12 @@
     </section>
 
     <section class="part asked">
-      <h2 class="big" data-words>Questions people ask in the moment</h2>
+      <h2 class="big">Questions people ask in the moment</h2>
       <div data-questions></div>
     </section>
 
     <section class="part">
-      <h2 class="big" data-words>How it decides</h2>
+      <h2 class="big">How it decides</h2>
       <p class="intro">No AI guessing. The rules are fixed, and they follow the emergency plan from FARE, a food allergy nonprofit.</p>
       <ul class="decide">
         <li><span class="pics"><span data-shape="throat"></span></span><p>One serious sign</p><p class="then red">Call 911</p></li>
@@ -86,7 +89,7 @@
         <h2>What it can't do</h2>
         <p>It can't diagnose anyone, and it can't tell you someone is safe. It doesn't replace 911, an EpiPen, or a plan from a doctor. The maker's mom, who is a doctor, looked it over. It hasn't had a formal medical review. It's built for food reactions, but stings and medicine can cause the same signs.</p>
       </div>
-      <div>
+      <div class="sources">
         <h2>Sources</h2>
         <ul>
           <li><a href="https://www.vdh.virginia.gov/content/uploads/sites/58/ECP-FAAP-FARE-Food-Allergy-and-Anaphylaxis-Emergency-Care-Plan.pdf">FARE emergency care plan</a></li>
@@ -115,6 +118,6 @@
       </div>
     </footer>
   </div>
-  <script type="module" src="app.js?v=0102012428"></script>
+  <script type="module" src="app.js?v=0102014651"></script>
 </body>
 </html>
